@@ -89,10 +89,11 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
-## Versão 1.2.0
+## Versão 1.3.0
 
 - Administradores podem reservar horários e dias bloqueados (exceção administrativa marcada na reserva).
 - Administradores podem criar usuários diretamente em Admin > Usuários (com senha provisória e envio por WhatsApp).
 - Página "Sobre o sistema" (menu da conta) com dados do desenvolvedor e versão.
 
 Desenvolvido voluntariamente por Douglas Barbosa Sousa (douglasousa@gmail.com), que cedeu todos os direitos à Igreja Adventista do Sétimo Dia.
+- Bloqueios exibem horário inicial e final em todas as telas.
