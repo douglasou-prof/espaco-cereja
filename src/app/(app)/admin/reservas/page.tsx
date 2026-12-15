@@ -181,6 +181,12 @@ export default function AdminBookingsPage() {
               </div>
               <div className="hidden shrink-0 sm:block">
                 <StatusBadge status={booking.status} />
+                {booking.admin_override && (
+                  <span className="chip ml-1 bg-amber-100 text-amber-800">Exceção admin</span>
+                )}
+                {booking.admin_override && (
+                  <span className="chip ml-1 bg-amber-100 text-amber-800">Exceção admin</span>
+                )}
               </div>
               <ChevronDown className="h-4 w-4 shrink-0 -rotate-90 text-slate-300" />
             </button>

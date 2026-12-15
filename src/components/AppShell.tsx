@@ -9,6 +9,7 @@ import {
   Download,
   LayoutDashboard,
   ListChecks,
+  Info,
   LogOut,
   Share,
   Smartphone,
@@ -151,6 +152,12 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
               >
                 <Download className="h-4 w-4" /> Instalar no celular
               </button>
+              <Link
+                href="/sobre"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              >
+                <Info className="h-4 w-4" /> Sobre o sistema
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}

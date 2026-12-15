@@ -14,6 +14,7 @@ import {
   MessageCircle,
   Minus,
   Plus,
+  Shield,
 } from "lucide-react";
 import { useProfile } from "@/components/profile-context";
 import {
@@ -185,8 +186,14 @@ function ReservarForm() {
       return;
     }
     if (blockedReason) {
-      setError(`Horário indisponível: ${blockedReason}.`);
-      return;
+      if (profile.role !== "admin") {
+        setError(`Horário indisponível: ${blockedReason}.`);
+        return;
+      }
+      const ok = window.confirm(
+        `Este horário está bloqueado: ${blockedReason}.\n\nComo administrador, você pode fazer a reserva mesmo assim, como exceção. Deseja continuar?`,
+      );
+      if (!ok) return;
     }
 
     setSubmitting(true);
@@ -375,12 +382,22 @@ function ReservarForm() {
           </div>
         )}
 
-        {blockedReason && (
+        {blockedReason && profile.role !== "admin" && (
           <div className="flex gap-2 rounded-xl bg-cherry-50 p-3 text-xs text-cherry-700">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               Horário indisponível: <strong>{blockedReason}</strong>. Escolha outro horário ou
               outra área.
+            </p>
+          </div>
+        )}
+
+        {blockedReason && profile.role === "admin" && (
+          <div className="flex gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+            <Shield className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              Horário bloqueado: <strong>{blockedReason}</strong>. Como administrador, você pode
+              reservar este horário como exceção. Ao enviar, confirme a exceção.
             </p>
           </div>
         )}

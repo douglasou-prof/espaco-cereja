@@ -51,6 +51,7 @@ export interface Booking {
   reviewed_by: string | null;
   reviewed_at: string | null;
   rules_accepted: boolean;
+  admin_override: boolean;
   rules_accepted_at: string | null;
   created_at: string;
   departments?: { name: string } | null;

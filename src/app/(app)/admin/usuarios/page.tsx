@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Loader2, Search, Shield, ShieldOff, Trash2, UserCheck } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2, Search, Shield, ShieldOff, Trash2, UserCheck, UserPlus } from "lucide-react";
 import { useProfile } from "@/components/profile-context";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
-import { formatPhoneBR, whatsappLink } from "@/lib/utils";
+import { formatPhoneBR, onlyDigits, whatsappLink } from "@/lib/utils";
 
 export default function AdminUsersPage() {
   const me = useProfile();
@@ -14,6 +14,12 @@ export default function AdminUsersPage() {
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [newUser, setNewUser] = useState({ name: "", email: "", phone: "", password: "", role: "user" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [createdUser, setCreatedUser] = useState<{ name: string; email: string; password: string; phone: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -87,6 +93,39 @@ export default function AdminUsersPage() {
     load();
   }
 
+  async function createUser(event: React.FormEvent) {
+    event.preventDefault();
+    setCreateError(null);
+    if (newUser.name.trim().length < 3) return setCreateError("Informe o nome completo.");
+    if (!newUser.email.includes("@")) return setCreateError("Informe um e-mail válido.");
+    if (newUser.password.length < 8) return setCreateError("A senha provisória precisa ter pelo menos 8 caracteres.");
+    if (onlyDigits(newUser.phone).length < 10) return setCreateError("Informe o telefone com DDD.");
+    setCreating(true);
+    const supabase = createClient();
+    const { error } = await supabase.rpc("admin_create_user", {
+      p_email: newUser.email.trim().toLowerCase(),
+      p_password: newUser.password,
+      p_full_name: newUser.name.trim(),
+      p_phone: onlyDigits(newUser.phone),
+      p_role: newUser.role,
+    });
+    setCreating(false);
+    if (error) {
+      setCreateError(error.message.replace(/^.*?:\s*/, "") || "Não foi possível criar o usuário.");
+      return;
+    }
+    setCreatedUser({
+      name: newUser.name.trim(),
+      email: newUser.email.trim().toLowerCase(),
+      password: newUser.password,
+      phone: onlyDigits(newUser.phone),
+    });
+    setNewUser({ name: "", email: "", phone: "", password: "", role: "user" });
+    setShowCreate(false);
+    setMessage("Usuário criado e já liberado para usar o sistema.");
+    load();
+  }
+
   const pending = useMemo(() => profiles.filter((profile) => !profile.is_approved), [profiles]);
   const approved = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -112,6 +151,94 @@ export default function AdminUsersPage() {
       {message && (
         <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">{message}</p>
       )}
+
+      <section className="card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <UserPlus className="h-4 w-4 text-brand-700" /> Criar usuário
+            </h2>
+            <p className="text-xs text-slate-500">
+              Cadastre uma pessoa diretamente, sem esperar o pedido dela. Ela entra já liberada.
+            </p>
+          </div>
+          <button type="button" className="btn-primary px-3 py-2 text-xs" onClick={() => setShowCreate((v) => !v)}>
+            <UserPlus className="h-4 w-4" /> {showCreate ? "Fechar" : "Novo usuário"}
+          </button>
+        </div>
+
+        {createdUser && (
+          <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
+            <p className="font-semibold">Conta criada: {createdUser.name}</p>
+            <p className="mt-1 text-xs">E-mail: <strong>{createdUser.email}</strong></p>
+            <p className="text-xs">Senha provisória: <strong>{createdUser.password}</strong></p>
+            <p className="mt-1 text-[11px] text-emerald-800">
+              Envie estes dados para a pessoa e oriente a trocar a senha depois de entrar.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <a
+                href={whatsappLink(createdUser.phone, `Olá, ${createdUser.name}! Foi criado o seu acesso ao aplicativo de reservas do Espaço CEREJA.\n\nE-mail: ${createdUser.email}\nSenha provisória: ${createdUser.password}\n\nAcesse em: ${typeof window !== "undefined" ? window.location.origin : ""}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn px-3 py-2 text-xs text-white"
+                style={{ backgroundColor: "#25D366" }}
+              >
+                Enviar por WhatsApp
+              </a>
+              <button type="button" className="btn px-3 py-2 text-xs" onClick={() => setCreatedUser(null)}>
+                Ocultar senha
+              </button>
+            </div>
+          </div>
+        )}
+
+        {showCreate && (
+          <form onSubmit={createUser} className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="text-xs font-medium text-slate-600">
+              Nome completo
+              <input className="input mt-1" value={newUser.name} onChange={(e) => setNewUser({ ...newUser, name: e.target.value })} required />
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              E-mail (será o login)
+              <input type="email" className="input mt-1" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} required />
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              Telefone / WhatsApp com DDD
+              <input inputMode="tel" className="input mt-1" value={newUser.phone} onChange={(e) => setNewUser({ ...newUser, phone: formatPhoneBR(e.target.value) })} required />
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              Senha provisória (mínimo 8 caracteres)
+              <span className="relative mt-1 block">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="input pr-10"
+                  value={newUser.password}
+                  onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                  required
+                />
+                <button type="button" className="absolute right-2 top-2 text-slate-400" onClick={() => setShowPassword((v) => !v)} aria-label="Mostrar senha">
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </span>
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              Perfil
+              <select className="input mt-1" value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}>
+                <option value="user">Membro</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </label>
+            <div className="flex items-end">
+              <button type="submit" className="btn-primary w-full" disabled={creating}>
+                {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Criar usuário
+              </button>
+            </div>
+            {createError && (
+              <p className="rounded-xl bg-cherry-50 px-3 py-2 text-xs text-cherry-700 sm:col-span-2">{createError}</p>
+            )}
+          </form>
+        )}
+      </section>
 
       <section className="card p-4">
         <h2 className="flex items-center gap-2 text-base font-semibold">

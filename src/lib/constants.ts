@@ -82,3 +82,14 @@ export const TERMS_TEXT = [
 
 export const ADVANCE_WARNING =
   "Atenção: esta solicitação está sendo feita com menos de 3 dias de antecedência. O prazo recomendado de 3 dias é necessário para garantir que algum administrador tenha tempo hábil de verificar o pedido e aprovar ou fazer ressalvas. Sua solicitação ficará sujeita à disponibilidade de análise da administração.";
+
+export const APP_VERSION = "1.2.0";
+
+export const DEVELOPER = {
+  name: "Douglas Barbosa Sousa",
+  email: "douglasousa@gmail.com",
+  role: "Membro regular da Igreja Adventista do Sétimo Dia",
+};
+
+export const DEVELOPER_TEXT =
+  "O sistema foi desenvolvido de forma voluntária pelo membro Douglas Barbosa Sousa, que tomou conhecimento da necessidade de controle do uso do Espaço CEREJA e construiu esta ferramenta para a igreja. Após o desenvolvimento, ele cedeu todos os direitos do sistema à Igreja Adventista do Sétimo Dia.";
