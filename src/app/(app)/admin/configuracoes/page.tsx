@@ -27,6 +27,16 @@ function intervalToHours(value: string): number {
   return days * 24 + hours + minutes / 60;
 }
 
+function ruleRange(startTime: string, duration: string): string {
+  const [h, m] = startTime.split(":").map(Number);
+  const total = h * 60 + (m || 0) + Math.round(intervalToHours(duration) * 60);
+  const endH = Math.floor(total / 60) % 24;
+  const endM = total % 60;
+  const days = Math.floor(total / (24 * 60));
+  const end = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+  return `${startTime.slice(0, 5)} às ${end}${days >= 1 ? ` (+${days} dia${days > 1 ? "s" : ""})` : ""}`;
+}
+
 export default function SettingsPage() {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [adminEmails, setAdminEmails] = useState("");
@@ -295,8 +305,7 @@ export default function SettingsPage() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-slate-800">{rule.label}</p>
                 <p className="text-xs text-slate-500">
-                  {WEEKDAYS[rule.weekday]} a partir de {rule.start_time.slice(0, 5)} ·{" "}
-                  {intervalToHours(rule.duration)}h ·{" "}
+                  {WEEKDAYS[rule.weekday]} · {ruleRange(rule.start_time, rule.duration)} ·{" "}
                   {rule.spaces
                     .map((id) => SPACES.find((space) => space.id === id)?.short ?? id)
                     .join(", ")}

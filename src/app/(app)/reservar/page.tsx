@@ -32,6 +32,7 @@ import {
   daysUntil,
   formatDateLongBR,
   formatPhoneBR,
+  formatTimeRange,
   onlyDigits,
   spaceShort,
   todayISO,
@@ -128,7 +129,7 @@ function ReservarForm() {
       if (!overlaps) continue;
       if (!entry.spaces.some((space) => expandedSpaces.includes(space))) continue;
 
-      if (entry.kind === "block") blocked = entry.label;
+      if (entry.kind === "block") blocked = `${entry.label} (${formatTimeRange(entry.starts_at, entry.ends_at)})`;
       else if (entry.status === "approved") conflict = "Já existe reserva aprovada neste horário.";
     }
 

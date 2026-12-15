@@ -13,7 +13,7 @@ import {
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { CalendarEntry } from "@/lib/types";
-import { cn, dateToISO } from "@/lib/utils";
+import { cn, dateToISO, formatTimeRange } from "@/lib/utils";
 
 const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -115,7 +115,7 @@ export function MonthCalendar({
                           : "bg-amber-50 text-amber-700",
                     )}
                   >
-                    {entry.kind === "block" ? "Bloqueio" : entry.label}
+                    {entry.kind === "block" ? `Bloqueio ${formatTimeRange(entry.starts_at, entry.ends_at)}` : entry.label}
                   </span>
                 ))}
                 {dayEntries.length > 2 && (

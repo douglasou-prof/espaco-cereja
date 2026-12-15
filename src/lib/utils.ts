@@ -29,6 +29,17 @@ export function formatDateTimeBR(value: string): string {
   return format(parseISO(value), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR });
 }
 
+/** Intervalo legível: "18:30 às 20:30" ou "sexta 18:00 a sábado 19:00". */
+export function formatTimeRange(startsAt: string, endsAt: string): string {
+  if (!startsAt || !endsAt) return "";
+  const a = parseISO(startsAt);
+  const b = parseISO(endsAt);
+  const hm = (d: Date) => format(d, "HH:mm");
+  const sameDay = format(a, "yyyy-MM-dd") === format(b, "yyyy-MM-dd");
+  if (sameDay) return `${hm(a)} às ${hm(b)}`;
+  return `${format(a, "EEEE", { locale: ptBR })} ${hm(a)} a ${format(b, "EEEE", { locale: ptBR })} ${hm(b)}`;
+}
+
 export function formatMonthYear(date: Date): string {
   return format(date, "MMMM 'de' yyyy", { locale: ptBR });
 }
