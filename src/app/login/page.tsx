@@ -128,7 +128,13 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-4 text-center text-xs">
+            <Link href="/recuperar" className="font-medium text-slate-500 hover:text-brand-700">
+              Esqueci minha senha
+            </Link>
+          </p>
+
+          <p className="mt-4 text-center text-sm text-slate-600">
             Ainda não tem cadastro?{" "}
             <Link href="/cadastro" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
               Criar conta

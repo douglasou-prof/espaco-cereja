@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Database, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { CalendarOff, Database, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { SPACES } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
-import type { AppSettings, BlockedRule, Department } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import type { AppSettings, BlockedRule, Department, ManualBlock } from "@/lib/types";
+import { cn, formatDateBR, timeLabel, todayISO } from "@/lib/utils";
 
 const WEEKDAYS = [
   "Domingo",
@@ -42,6 +42,8 @@ export default function SettingsPage() {
   const [adminEmails, setAdminEmails] = useState("");
   const [departments, setDepartments] = useState<Department[]>([]);
   const [rules, setRules] = useState<BlockedRule[]>([]);
+  const [manualBlocks, setManualBlocks] = useState<ManualBlock[]>([]);
+  const [blockError, setBlockError] = useState<string | null>(null);
   const [newDepartment, setNewDepartment] = useState("");
   const [dbSize, setDbSize] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -51,12 +53,14 @@ export default function SettingsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     const supabase = createClient();
-    const [settingsResult, departmentsResult, rulesResult, sizeResult] = await Promise.all([
+    const [settingsResult, departmentsResult, rulesResult, sizeResult, manualResult] = await Promise.all([
       supabase.from("app_settings").select("*").eq("id", 1).maybeSingle(),
       supabase.from("departments").select("*").order("sort_order"),
       supabase.from("blocked_rules").select("*").order("weekday"),
       supabase.rpc("db_size_bytes"),
+      supabase.from("manual_blocks").select("*").order("date_from"),
     ]);
+    setManualBlocks((manualResult.data ?? []) as ManualBlock[]);
 
     const data = settingsResult.data as AppSettings | null;
     setSettings(data);
@@ -142,6 +146,77 @@ export default function SettingsPage() {
     const supabase = createClient();
     await supabase.from("blocked_rules").delete().eq("id", rule.id);
     load();
+  }
+
+  async function addManualBlock(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formEl = event.currentTarget;
+    const form = new FormData(formEl);
+    const spaces = form.getAll("spaces") as string[];
+    setBlockError(null);
+    if (spaces.length === 0) {
+      setBlockError("Escolha pelo menos uma área.");
+      return;
+    }
+    const dateFrom = String(form.get("date_from"));
+    const dateTo = String(form.get("date_to") || dateFrom);
+    const timeFrom = String(form.get("time_from") || "");
+    const timeTo = String(form.get("time_to") || "");
+    if (!dateFrom) {
+      setBlockError("Informe a data de início.");
+      return;
+    }
+    if (dateTo < dateFrom) {
+      setBlockError("A data final deve ser igual ou depois da data inicial.");
+      return;
+    }
+    if ((timeFrom && !timeTo) || (!timeFrom && timeTo)) {
+      setBlockError("Informe o horário de início e de fim, ou deixe os dois em branco para o dia inteiro.");
+      return;
+    }
+    if (timeFrom && timeTo && timeTo <= timeFrom) {
+      setBlockError("O horário final deve ser depois do horário inicial.");
+      return;
+    }
+    const supabase = createClient();
+    const { error } = await supabase.from("manual_blocks").insert({
+      label: String(form.get("label")).trim(),
+      date_from: dateFrom,
+      date_to: dateTo,
+      time_from: timeFrom || null,
+      time_to: timeTo || null,
+      spaces,
+    });
+    if (error) {
+      setBlockError("Não foi possível criar o bloqueio.");
+      return;
+    }
+    formEl.reset();
+    load();
+  }
+
+  async function toggleManualBlock(block: ManualBlock) {
+    const supabase = createClient();
+    await supabase.from("manual_blocks").update({ active: !block.active }).eq("id", block.id);
+    load();
+  }
+
+  async function removeManualBlock(block: ManualBlock) {
+    if (!window.confirm(`Remover o bloqueio "${block.label}"?`)) return;
+    const supabase = createClient();
+    await supabase.from("manual_blocks").delete().eq("id", block.id);
+    load();
+  }
+
+  function manualBlockRange(block: ManualBlock): string {
+    const days =
+      block.date_from === block.date_to
+        ? formatDateBR(block.date_from)
+        : `${formatDateBR(block.date_from)} a ${formatDateBR(block.date_to)}`;
+    if (block.time_from && block.time_to) {
+      return `${days} · ${timeLabel(block.time_from)} às ${timeLabel(block.time_to)}`;
+    }
+    return `${days} · dia inteiro`;
   }
 
   if (loading || !settings) {
@@ -363,6 +438,96 @@ export default function SettingsPage() {
               </label>
             ))}
           </div>
+          <button type="submit" className="btn-secondary w-full py-2 text-xs">
+            <Plus className="h-4 w-4" /> Adicionar bloqueio
+          </button>
+        </form>
+      </section>
+
+      <section className="card p-4">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <CalendarOff className="h-4 w-4 text-slate-500" /> Bloqueios em datas específicas
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          Para feriados, manutenção, eventos da igreja etc. Nessas datas e horários ninguém pode
+          reservar, exceto administradores (como exceção).
+        </p>
+
+        <div className="mt-3 space-y-2">
+          {manualBlocks.length === 0 && (
+            <p className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500">
+              Nenhum bloqueio em data específica.
+            </p>
+          )}
+          {manualBlocks.map((block) => (
+            <div
+              key={block.id}
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-slate-800">{block.label}</p>
+                <p className="text-xs text-slate-500">
+                  {manualBlockRange(block)} ·{" "}
+                  {block.spaces
+                    .map((id) => SPACES.find((space) => space.id === id)?.short ?? id)
+                    .join(", ")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleManualBlock(block)}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold",
+                  block.active ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-500",
+                )}
+              >
+                {block.active ? "Ativo" : "Inativo"}
+              </button>
+              <button
+                type="button"
+                onClick={() => removeManualBlock(block)}
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+                aria-label="Remover"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <form onSubmit={addManualBlock} className="mt-4 space-y-2 rounded-xl border border-dashed border-slate-200 p-3">
+          <p className="text-xs font-semibold text-slate-500">Novo bloqueio em data específica</p>
+          <input name="label" className="input py-2 text-sm" placeholder="Ex.: Manutenção, Feriado" required />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="text-xs text-slate-500">
+              De (data)
+              <input name="date_from" type="date" className="input py-2 text-sm" min={todayISO()} required />
+            </label>
+            <label className="text-xs text-slate-500">
+              Até (data; deixe em branco para um só dia)
+              <input name="date_to" type="date" className="input py-2 text-sm" min={todayISO()} />
+            </label>
+            <label className="text-xs text-slate-500">
+              Início do horário (opcional)
+              <input name="time_from" type="time" className="input py-2 text-sm" />
+            </label>
+            <label className="text-xs text-slate-500">
+              Fim do horário (opcional)
+              <input name="time_to" type="time" className="input py-2 text-sm" />
+            </label>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {SPACES.map((space) => (
+              <label key={space.id} className="flex items-center gap-1.5 text-xs text-slate-600">
+                <input type="checkbox" name="spaces" value={space.id} className="rounded" />
+                {space.short}
+              </label>
+            ))}
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Sem horário informado, bloqueia o dia inteiro.
+          </p>
+          {blockError && <p className="text-xs text-cherry-700">{blockError}</p>}
           <button type="submit" className="btn-secondary w-full py-2 text-xs">
             <Plus className="h-4 w-4" /> Adicionar bloqueio
           </button>

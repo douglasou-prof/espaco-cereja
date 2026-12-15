@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
+  BellRing,
   Camera,
   CalendarPlus,
   ChevronDown,
+  Hourglass,
+  KeyRound,
   Loader2,
   MessageCircle,
   Users,
@@ -15,10 +18,13 @@ import {
 import { StatusBadge } from "@/components/StatusBadge";
 import { useProfile } from "@/components/profile-context";
 import { createClient } from "@/lib/supabase/client";
-import type { Booking, InspectionReport } from "@/lib/types";
+import type { Booking, InspectionReport, WaitlistEntry } from "@/lib/types";
 import {
   cn,
+  daysUntil,
   formatDateLongBR,
+  formatDateBR,
+  formatTimeRange,
   spaceShort,
   timeLabel,
   todayISO,
@@ -36,6 +42,7 @@ export default function MinhasReservasPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [reportFor, setReportFor] = useState<Booking | null>(null);
   const [adminWhats, setAdminWhats] = useState<string[]>([]);
+  const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -61,6 +68,14 @@ export default function MinhasReservasPage() {
       });
       setReports(grouped);
     }
+
+    const { data: waitData } = await supabase
+      .from("waitlist")
+      .select("*")
+      .eq("user_id", profile.id)
+      .in("status", ["waiting", "notified"])
+      .order("booking_date", { ascending: true });
+    setWaitlist((waitData ?? []) as WaitlistEntry[]);
 
     setLoading(false);
   }, [profile.id]);
@@ -91,6 +106,35 @@ export default function MinhasReservasPage() {
       window.alert(error.message.replace(/^.*?:\s*/, ""));
       return;
     }
+    load();
+  }
+
+  async function markReminder(booking: Booking) {
+    const supabase = createClient();
+    await supabase.rpc("mark_reminder", { p_booking_id: booking.id });
+    const lines = [
+      `Lembrete: sua reserva no Espaço CEREJA da Igreja Adventista do Sétimo Dia de Assis Chateaubriand está confirmada.`,
+      `Data: ${formatDateLongBR(booking.booking_date)}`,
+      `Horário: ${formatTimeRange(booking.starts_at, booking.ends_at)}`,
+      `Área(s): ${booking.spaces.map(spaceShort).join(", ")}`,
+      booking.needs_keys
+        ? "Lembrete importante: retire as chaves da cozinha com o administrador e devolva ao final do uso."
+        : "",
+      "Lembre-se de deixar o espaço limpo e organizado.",
+    ].filter(Boolean);
+    const target = adminWhats[0] ?? "";
+    window.open(
+      whatsappLink(target, lines.join("\n")),
+      "_blank",
+      "noopener,noreferrer",
+    );
+    load();
+  }
+
+  async function leaveWaitlist(entry: WaitlistEntry) {
+    if (!window.confirm("Sair da lista de espera deste horário?")) return;
+    const supabase = createClient();
+    await supabase.from("waitlist").update({ status: "cancelled" }).eq("id", entry.id);
     load();
   }
 
@@ -133,6 +177,67 @@ export default function MinhasReservasPage() {
         ))}
       </div>
 
+      {waitlist.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
+            <Hourglass className="h-4 w-4 text-brand-700" /> Lista de espera
+          </h2>
+          {waitlist.map((entry) => {
+            const released = entry.status === "notified";
+            const query = new URLSearchParams({
+              data: entry.booking_date,
+              inicio: timeLabel(entry.start_time),
+              fim: timeLabel(entry.end_time),
+              areas: entry.spaces.join(","),
+            }).toString();
+            return (
+              <div
+                key={entry.id}
+                className={cn(
+                  "card space-y-2 p-3 text-sm",
+                  released && "ring-2 ring-emerald-400",
+                )}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  {released ? (
+                    <span className="chip bg-emerald-100 font-semibold text-emerald-800">
+                      Vaga liberada!
+                    </span>
+                  ) : (
+                    <span className="chip bg-slate-100 text-slate-600">Aguardando vaga</span>
+                  )}
+                  <span className="font-medium capitalize">{formatDateBR(entry.booking_date)}</span>
+                  <span className="text-xs text-slate-500">
+                    {timeLabel(entry.start_time)} às {timeLabel(entry.end_time)} ·{" "}
+                    {entry.spaces.map(spaceShort).join(" + ")}
+                  </span>
+                </div>
+                {released && (
+                  <p className="text-xs text-emerald-800">
+                    A reserva deste horário foi liberada. Faça sua reserva logo para garantir.
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href={`/reservar?${query}`}
+                    className={cn("px-3 py-2 text-xs", released ? "btn-primary" : "btn-secondary")}
+                  >
+                    <CalendarPlus className="h-4 w-4" /> Reservar este horário
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                    onClick={() => leaveWaitlist(entry)}
+                  >
+                    <X className="h-4 w-4" /> Sair da lista
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      )}
+
       {loading ? (
         <div className="flex h-48 items-center justify-center text-slate-400">
           <Loader2 className="h-6 w-6 animate-spin" />
@@ -150,10 +255,12 @@ export default function MinhasReservasPage() {
             const open = openId === booking.id;
             const bookingReports = reports[booking.id] ?? [];
             const canCancel = ["pending", "approved"].includes(booking.status);
-            const canReport =
+            const canReport = booking.status === "approved" && booking.booking_date >= today;
+            const canRemind =
               booking.status === "approved" &&
-              booking.booking_date >= today &&
-              booking.booking_date <= today;
+              !booking.reminder_sent_at &&
+              daysUntil(booking.booking_date) <= 3 &&
+              new Date(booking.starts_at).getTime() > Date.now();
 
             return (
               <article key={booking.id} className="card overflow-hidden">
@@ -216,6 +323,14 @@ export default function MinhasReservasPage() {
                       )}
                     </div>
 
+                    {booking.status === "approved" && booking.needs_keys && (
+                      <p className="flex gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+                        <KeyRound className="mt-0.5 h-4 w-4 shrink-0" />
+                        Retire as chaves da cozinha com o administrador antes do uso e devolva ao
+                        final.
+                      </p>
+                    )}
+
                     {booking.requester_notes && (
                       <p className="rounded-xl bg-white p-3 text-slate-600">
                         <span className="block text-xs font-semibold text-slate-500">
@@ -267,7 +382,18 @@ export default function MinhasReservasPage() {
                           className="btn-secondary px-3 py-2 text-xs"
                           onClick={() => setReportFor(booking)}
                         >
-                          <Camera className="h-4 w-4" /> Reportar problema ao chegar
+                          <Camera className="h-4 w-4" /> Vistoria (opcional)
+                        </button>
+                      )}
+
+                      {canRemind && (
+                        <button
+                          type="button"
+                          className="btn px-3 py-2 text-xs text-white"
+                          style={{ backgroundColor: "#25D366" }}
+                          onClick={() => markReminder(booking)}
+                        >
+                          <BellRing className="h-4 w-4" /> Receber lembrete no WhatsApp
                         </button>
                       )}
 
@@ -385,7 +511,7 @@ function ReportModal({
       <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-base font-semibold">Vistoria de chegada</h2>
+            <h2 className="text-base font-semibold">Vistoria (opcional)</h2>
             <p className="text-xs text-slate-500">
               {formatDateLongBR(booking.booking_date)} · {booking.spaces.map(spaceShort).join(" + ")}
             </p>
@@ -399,8 +525,9 @@ function ReportModal({
           <div className="flex gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Registre aqui qualquer item danificado antes de começar. Isso protege você de
-              responsabilidade por danos anteriores.
+              Segurança a mais para quem usa o espaço: registre aqui qualquer item danificado
+              antes de começar (com foto, se quiser). Isso protege você de responsabilidade por
+              danos anteriores.
             </p>
           </div>
 
@@ -413,6 +540,7 @@ function ReportModal({
 
           <label className="flex items-center gap-2 text-sm text-slate-600">
             <Camera className="h-4 w-4 text-slate-400" />
+            <span className="text-xs text-slate-500">Fotos (opcional)</span>
             <input
               type="file"
               accept="image/*"

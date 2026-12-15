@@ -52,6 +52,7 @@ export interface Booking {
   reviewed_at: string | null;
   rules_accepted: boolean;
   admin_override: boolean;
+  reminder_sent_at: string | null;
   rules_accepted_at: string | null;
   created_at: string;
   departments?: { name: string } | null;
@@ -108,4 +109,30 @@ export interface BookingNote {
   author_name: string | null;
   note: string;
   created_at: string;
+}
+
+export interface ManualBlock {
+  id: string;
+  label: string;
+  date_from: string;
+  date_to: string;
+  time_from: string | null;
+  time_to: string | null;
+  spaces: string[];
+  active: boolean;
+  created_at: string;
+}
+
+export interface WaitlistEntry {
+  id: string;
+  user_id: string;
+  booking_date: string;
+  start_time: string;
+  end_time: string;
+  spaces: string[];
+  note: string | null;
+  status: "waiting" | "notified" | "done" | "cancelled";
+  created_at: string;
+  notified_at: string | null;
+  profiles?: { full_name: string; phone: string | null } | null;
 }

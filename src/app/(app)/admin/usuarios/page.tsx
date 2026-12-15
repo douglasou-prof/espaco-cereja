@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Eye, EyeOff, Loader2, Search, Shield, ShieldOff, Trash2, UserCheck, UserPlus } from "lucide-react";
+import { Check, Eye, EyeOff, KeyRound, Loader2, Search, Shield, ShieldOff, Trash2, UserCheck, UserPlus, X } from "lucide-react";
 import { useProfile } from "@/components/profile-context";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
@@ -19,6 +19,7 @@ export default function AdminUsersPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [resetFor, setResetFor] = useState<Profile | null>(null);
   const [createdUser, setCreatedUser] = useState<{ name: string; email: string; password: string; phone: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -356,6 +357,14 @@ export default function AdminUsersPage() {
               <button
                 type="button"
                 className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+                onClick={() => setResetFor(profile)}
+                title="Redefinir senha"
+              >
+                <KeyRound className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
                 onClick={() => toggleAdmin(profile)}
                 disabled={busyId === profile.id}
                 title={profile.role === "admin" ? "Remover admin" : "Tornar admin"}
@@ -373,6 +382,128 @@ export default function AdminUsersPage() {
           )}
         </div>
       </section>
+
+      {resetFor && <ResetPasswordModal profile={resetFor} onClose={() => setResetFor(null)} />}
+    </div>
+  );
+}
+
+function ResetPasswordModal({ profile, onClose }: { profile: Profile; onClose: () => void }) {
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  function randomPassword() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    let value = "";
+    for (let i = 0; i < 10; i += 1) value += chars[Math.floor(Math.random() * chars.length)];
+    setPassword(value);
+    setShow(true);
+  }
+
+  async function save() {
+    if (password.length < 8) {
+      setError("A nova senha precisa ter pelo menos 8 caracteres.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    const supabase = createClient();
+    const { error: rpcError } = await supabase.rpc("admin_reset_password", {
+      p_user_id: profile.id,
+      p_password: password,
+    });
+    setSaving(false);
+    if (rpcError) {
+      setError(rpcError.message.replace(/^.*?:\s*/, "") || "Não foi possível redefinir a senha.");
+      return;
+    }
+    setDone(true);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-4 md:items-center">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="text-base font-semibold">Redefinir senha</h2>
+            <p className="text-xs text-slate-500">
+              {profile.full_name} · {profile.email}
+            </p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Fechar">
+            <X className="h-5 w-5 text-slate-400" />
+          </button>
+        </div>
+
+        {done ? (
+          <div className="mt-4 space-y-3">
+            <p className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">
+              Senha redefinida. Envie a nova senha para a pessoa e peça que troque depois no
+              aplicativo.
+            </p>
+            <p className="rounded-xl bg-slate-50 p-3 text-sm">
+              Nova senha: <strong>{password}</strong>
+            </p>
+            {profile.phone && (
+              <a
+                href={whatsappLink(
+                  profile.phone,
+                  `Olá, ${profile.full_name}! Sua senha do aplicativo de reservas do Espaço CEREJA foi redefinida pelo administrador.\n\nE-mail: ${profile.email}\nNova senha: ${password}\n\nAcesse em: ${typeof window !== "undefined" ? window.location.origin : ""}`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn w-full text-white"
+                style={{ backgroundColor: "#25D366" }}
+              >
+                Enviar pelo WhatsApp
+              </a>
+            )}
+            <button type="button" className="btn-secondary w-full" onClick={onClose}>
+              Fechar
+            </button>
+          </div>
+        ) : (
+          <div className="mt-4 space-y-3">
+            <label className="label" htmlFor="reset-password">
+              Nova senha provisória (mínimo 8 caracteres)
+            </label>
+            <div className="relative">
+              <input
+                id="reset-password"
+                type={show ? "text" : "password"}
+                className="input pr-10"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                className="absolute right-2 top-2 rounded p-1 text-slate-400 hover:bg-slate-100"
+                onClick={() => setShow((v) => !v)}
+                aria-label={show ? "Ocultar senha" : "Mostrar senha"}
+              >
+                {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <button type="button" className="text-xs font-medium text-brand-700" onClick={randomPassword}>
+              Gerar senha aleatória
+            </button>
+            {error && <p className="text-xs text-cherry-700">{error}</p>}
+            <div className="flex gap-2">
+              <button type="button" className="btn-secondary flex-1" onClick={onClose}>
+                Cancelar
+              </button>
+              <button type="button" className="btn-primary flex-1" onClick={save} disabled={saving}>
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                Redefinir
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

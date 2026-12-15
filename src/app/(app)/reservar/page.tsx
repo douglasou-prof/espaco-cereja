@@ -9,6 +9,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  Clock,
   Info,
   Loader2,
   MessageCircle,
@@ -50,9 +51,12 @@ function ReservarForm() {
   const initialDate = searchParams.get("data") ?? todayISO();
 
   const [date, setDate] = useState(initialDate);
-  const [start, setStart] = useState("08:00");
-  const [end, setEnd] = useState("12:00");
-  const [selectedSpaces, setSelectedSpaces] = useState<string[]>(["cozinha"]);
+  const initialAreas = (searchParams.get("areas") ?? "").split(",").filter(Boolean);
+  const [start, setStart] = useState(searchParams.get("inicio") ?? "08:00");
+  const [end, setEnd] = useState(searchParams.get("fim") ?? "12:00");
+  const [selectedSpaces, setSelectedSpaces] = useState<string[]>(
+    initialAreas.length > 0 ? initialAreas : ["cozinha"],
+  );
   const [blockSoccer, setBlockSoccer] = useState<boolean | null>(null);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [departmentId, setDepartmentId] = useState("");
@@ -72,6 +76,8 @@ function ReservarForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
+  const [waitJoined, setWaitJoined] = useState(false);
+  const [waitSaving, setWaitSaving] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -99,6 +105,10 @@ function ReservarForm() {
     setDayEntries((data ?? []) as CalendarEntry[]);
     setLoadingDay(false);
   }, []);
+
+  useEffect(() => {
+    setWaitJoined(false);
+  }, [date, start, end, selectedSpaces, blockSoccer]);
 
   useEffect(() => {
     if (date) loadDay(date);
@@ -160,6 +170,28 @@ function ReservarForm() {
     const shortcut = PERIOD_SHORTCUTS[index];
     setStart(shortcut.start);
     setEnd(shortcut.end);
+  }
+
+  async function joinWaitlist() {
+    if (minutes(end) <= minutes(start)) {
+      setError("O horário de término deve ser depois do início.");
+      return;
+    }
+    setWaitSaving(true);
+    const supabase = createClient();
+    const { error: waitError } = await supabase.rpc("join_waitlist", {
+      p_date: date,
+      p_start: `${start}:00`,
+      p_end: `${end}:00`,
+      p_spaces: expandedSpaces,
+      p_note: notes.trim() || null,
+    });
+    setWaitSaving(false);
+    if (waitError) {
+      setError(waitError.message.replace(/^.*?:\s*/, "") || "Não foi possível entrar na lista de espera.");
+      return;
+    }
+    setWaitJoined(true);
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -407,6 +439,34 @@ function ReservarForm() {
           <div className="flex gap-2 rounded-xl bg-cherry-50 p-3 text-xs text-cherry-700">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>{conflictReason} Escolha outro horário.</p>
+          </div>
+        )}
+
+        {!waitJoined &&
+          ((blockedReason && profile.role !== "admin") || (!blockedReason && conflictReason)) && (
+            <div className="space-y-2 rounded-xl bg-white p-3 text-xs text-slate-600 ring-1 ring-slate-200">
+              <p>
+                Quer ser avisado se este horário for liberado? Entre na lista de espera: se a
+                reserva for cancelada, a administração avisa você pelo WhatsApp.
+              </p>
+              <button
+                type="button"
+                className="btn-secondary px-3 py-2 text-xs"
+                onClick={joinWaitlist}
+                disabled={waitSaving}
+              >
+                {waitSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Clock className="h-4 w-4" />}
+                Entrar na lista de espera
+              </button>
+            </div>
+          )}
+
+        {waitJoined && (
+          <div className="flex gap-2 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              Você está na lista de espera para este horário. Acompanhe em “Minhas reservas”.
+            </p>
           </div>
         )}
 

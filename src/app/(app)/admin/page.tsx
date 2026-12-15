@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   Clock,
   Loader2,
+  Sun,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -114,6 +115,22 @@ export default function AdminHomePage() {
           Aprove pedidos, libere cadastros e acompanhe o uso do espaço.
         </p>
       </div>
+
+      <Link
+        href="/admin/hoje"
+        className="card flex items-center gap-3 border-brand-100 bg-brand-50/60 p-4 transition hover:-translate-y-0.5"
+      >
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+          <Sun className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-brand-950">Ver o que acontece hoje</p>
+          <p className="text-xs text-slate-600">
+            Uso em andamento, chaves, bloqueios, vistorias e lembretes de amanhã.
+          </p>
+        </div>
+        <ArrowRight className="h-4 w-4 shrink-0 text-brand-700" />
+      </Link>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => {

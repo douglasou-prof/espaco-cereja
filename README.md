@@ -89,6 +89,14 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.4.0
+- "Esqueci minha senha" na tela de login (link por e-mail) e redefinição de senha pelo administrador em Admin > Usuários.
+- Aba "Hoje" no painel: uso em andamento, próximas reservas, chaves a entregar, pendentes do dia, bloqueios de hoje, vistorias e lembretes de amanhã por WhatsApp.
+- Lembrete de reserva pelo WhatsApp para quem reservou (reservas dos próximos 3 dias).
+- Bloqueios em datas específicas (feriado, manutenção, dia inteiro ou faixa de horário) em Admin > Ajustes.
+- Lista de espera: ao tentar reservar horário ocupado ou bloqueado, o membro pode entrar na lista; ao cancelar/recusar uma reserva, a administração é avisada e avisa o membro por WhatsApp; o membro vê "Vaga liberada".
+- Vistoria com foto agora é opcional e aparece para todas as reservas aprovadas (inclusive futuras); aviso para devolver as chaves da cozinha.
+
 ## Versão 1.3.0
 
 - Administradores podem reservar horários e dias bloqueados (exceção administrativa marcada na reserva).
