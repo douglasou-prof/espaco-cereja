@@ -46,6 +46,7 @@ As migrations ficam em `supabase/migrations` e devem ser aplicadas na ordem no S
 3. `0003_rls.sql` — políticas de acesso por linha.
 4. `0004_storage.sql` — bucket privado para fotos de vistoria.
 5. `0005_contacts.sql` — dados públicos de contato e ajuste de privacidade.
+6. `0006_cron.sql` — limpeza diária de dados antigos pelo pg_cron.
 
 Testes das regras de negócio (PostgreSQL local):
 
@@ -60,8 +61,8 @@ psql -f supabase/tests/01_rules_test.sql
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública usada no navegador |
-| `SUPABASE_SERVICE_ROLE_KEY` | Somente na rotina diária de manutenção, nunca no cliente |
-| `CRON_SECRET` | Protege a rota `/api/cron` |
+| `CRON_SECRET` | Opcional, protege a rota `/api/cron` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Opcional, só para rodar a retenção também pela Vercel |
 
 Nenhuma chave fica no código. No Supabase e na Vercel elas são configuradas como variáveis de ambiente.
 
@@ -71,10 +72,9 @@ O e-mail definido em `app_settings.admin_emails` entra automaticamente como admi
 
 ## Manutenção automática
 
-A rota `/api/cron` roda uma vez por dia pela Vercel:
+A limpeza de dados roda dentro do banco, com o pg_cron do Supabase: todo dia às 06:00 UTC, `enforce_retention()` apaga reservas mais antigas que o período configurado (2 anos por padrão).
 
-- mantém o projeto do Supabase ativo, evitando a pausa por inatividade do plano gratuito;
-- apaga reservas mais antigas que o período de retenção configurado (2 anos por padrão), liberando espaço no banco.
+A rota `/api/cron` roda uma vez por dia pela Vercel e faz uma leitura simples no banco, mantendo o projeto ativo e evitando a pausa por inatividade do plano gratuito.
 
 O plano gratuito do Supabase oferece 500 MB de banco e 1 GB de arquivos, o que cobre com folga o uso de uma igreja local.
 

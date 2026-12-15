@@ -3,9 +3,11 @@ import { createClient } from "@supabase/supabase-js";
 export const dynamic = "force-dynamic";
 
 /**
- * Rotina diária (Vercel Cron):
- * 1. Mantém o projeto do Supabase ativo (evita pausa por inatividade no plano gratuito).
- * 2. Apaga reservas mais antigas que o período de retenção configurado.
+ * Rotina diária chamada pela Vercel.
+ * Faz uma leitura simples no banco para manter o projeto do Supabase ativo
+ * (o plano gratuito pausa projetos sem atividade por 7 dias).
+ * A limpeza de dados antigos roda dentro do próprio banco, via pg_cron.
+ * Se a chave de serviço existir, a retenção também é executada aqui.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -16,21 +18,27 @@ export async function GET(request: Request) {
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (!url || !serviceKey) {
-    return Response.json({ ok: true, skipped: "sem chave de serviço" });
+  if (!url || !anonKey) {
+    return Response.json({ ok: true, skipped: "variáveis do Supabase ausentes" });
   }
 
-  const supabase = createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
+  const ping = await fetch(`${url}/rest/v1/spaces?select=id&limit=1`, {
+    headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    cache: "no-store",
   });
 
-  const { data, error } = await supabase.rpc("enforce_retention");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  let retention: unknown = "agendada no banco";
 
-  if (error) {
-    return Response.json({ ok: false, error: error.message }, { status: 500 });
+  if (serviceKey) {
+    const supabase = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await supabase.rpc("enforce_retention");
+    retention = error ? `erro: ${error.message}` : data;
   }
 
-  return Response.json({ ok: true, result: data });
+  return Response.json({ ok: ping.ok, status: ping.status, retention });
 }
