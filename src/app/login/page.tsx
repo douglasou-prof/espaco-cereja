@@ -41,7 +41,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 md:flex-row">
+    <div className="flex flex-1 flex-col bg-slate-50 md:flex-row">
       <div className="hidden flex-col justify-between bg-brand-900 p-10 text-white md:flex md:w-[45%]">
         <div className="rounded-2xl bg-white p-4">
           <Logo className="max-h-28" />

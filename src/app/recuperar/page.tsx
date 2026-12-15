@@ -27,7 +27,7 @@ export default function RecuperarPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-50 px-4 py-10">
+    <div className="flex flex-1 items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="card p-6">
           <h1 className="text-lg font-semibold text-brand-900">Esqueci minha senha</h1>

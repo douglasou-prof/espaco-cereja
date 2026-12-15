@@ -25,7 +25,7 @@ export default async function WaitingPage() {
   if (profile.is_approved || profile.role === "admin") redirect("/agenda");
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-50 px-5 py-10">
+    <div className="flex flex-1 items-center justify-center bg-slate-50 px-5 py-10">
       <div className="card w-full max-w-md p-6 text-center">
         <Logo className="mx-auto max-h-20" />
         <div className="mx-auto mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100">

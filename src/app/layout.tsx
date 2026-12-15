@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { AppFooter } from "@/components/AppFooter";
 
 export const metadata: Metadata = {
   title: "Espaço CEREJA | Reservas",
@@ -32,7 +33,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {children}
+        <AppFooter />
+      </body>
     </html>
   );
 }

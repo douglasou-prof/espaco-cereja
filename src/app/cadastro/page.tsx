@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { DeveloperCard } from "@/components/DeveloperCard";
 import { Logo } from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 import { formatPhoneBR, onlyDigits } from "@/lib/utils";
@@ -69,7 +70,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-50 px-5 py-10">
+    <div className="flex flex-1 items-center justify-center bg-slate-50 px-5 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 flex flex-col items-center text-center">
           <Logo className="max-h-20" />
@@ -180,6 +181,15 @@ export default function SignUpPage() {
             Entrar
           </Link>
         </p>
+
+        <details className="mt-6 group">
+          <summary className="cursor-pointer list-none rounded-xl bg-white px-4 py-3 text-center text-sm font-semibold text-brand-700 ring-1 ring-slate-200 hover:bg-brand-50">
+            Quem desenvolveu este sistema? (ver informações completas)
+          </summary>
+          <div className="mt-3">
+            <DeveloperCard />
+          </div>
+        </details>
       </div>
     </div>
   );

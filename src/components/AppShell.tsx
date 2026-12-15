@@ -82,7 +82,7 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
   return (
     <ProfileProvider value={profile}>
       <ServiceWorkerRegister />
-      <div className="min-h-dvh bg-slate-50 pb-24 md:pb-10">
+      <div className="flex flex-1 flex-col bg-slate-50 pb-24 md:pb-10">
         <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
             <Link href="/agenda" className="flex min-w-0 items-center gap-2.5">
@@ -169,7 +169,7 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 py-5">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5">{children}</main>
 
         <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
           <div className="mx-auto grid max-w-md grid-cols-4">

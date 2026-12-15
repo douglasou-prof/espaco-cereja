@@ -89,6 +89,10 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.4.1
+- Rodapé em todas as telas com o nome de quem desenvolveu e a versão do sistema (link para "Sobre o sistema" no app).
+- Tela de cadastro com a seção "Quem desenvolveu este sistema?" mostrando os dados completos do desenvolvedor, a cessão dos direitos e a igreja.
+
 ## Versão 1.4.0
 - "Esqueci minha senha" na tela de login (link por e-mail) e redefinição de senha pelo administrador em Admin > Usuários.
 - Aba "Hoje" no painel: uso em andamento, próximas reservas, chaves a entregar, pendentes do dia, bloqueios de hoje, vistorias e lembretes de amanhã por WhatsApp.
