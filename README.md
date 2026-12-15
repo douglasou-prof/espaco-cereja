@@ -1,0 +1,90 @@
+# Espaço CEREJA — Sistema de Reservas
+
+Aplicativo web (instalável no celular como PWA) para reserva de espaços do Espaço CEREJA, da Igreja Adventista do Sétimo Dia de Assis Chateaubriand (PR).
+
+Membros com cadastro aprovado consultam a agenda, solicitam reservas de área e horário e acompanham a aprovação. Administradores liberam cadastros, aprovam ou recusam pedidos, registram ocorrências pós-uso e emitem relatórios.
+
+## O que o sistema faz
+
+- **Agenda** com visão mensal, filtro por área (Cozinha e Espaço Coberto, Quadra, Campo, Espaço Completo) e detalhe do dia.
+- **Cadastro com aprovação**: todo novo membro entra como pendente e só acessa depois que um administrador libera.
+- **Reserva com regras**: bloqueio de sobreposição no mesmo espaço e horário, garantido por restrição de exclusão no PostgreSQL.
+- **Horários protegidos**: sexta 18h a sábado 19h, culto de quarta e culto de domingo (18h30 às 20h30) ficam indisponíveis para Campo, Quadra e Espaço Completo.
+- **Convivência com o futebol**: quem reserva cozinha ou quadra fora desses horários escolhe se o campo fica liberado ou bloqueado no mesmo período.
+- **Aviso de antecedência**: pedidos com menos de 3 dias mostram alerta, sem impedir o envio.
+- **Termo de uso** com aceite registrado em data e hora.
+- **Vistoria de chegada** com foto, para proteger o solicitante de danos anteriores.
+- **Painel administrativo** com aprovação em um clique, anotações pós-uso, gestão de usuários, relatórios por mês/departamento/área, exportação CSV e impressão em PDF.
+- **WhatsApp**: botões com mensagem pronta para avisar o administrador ou o solicitante.
+
+## Tecnologia
+
+Next.js 15 (App Router) com TypeScript e Tailwind CSS, Supabase (PostgreSQL, Auth, Storage e Row Level Security) e Vercel para publicação. PWA com manifest e service worker, instalável em Android e iPhone.
+
+## Rodar localmente
+
+```bash
+pnpm install
+cp .env.example .env.local   # preencha com as chaves do seu projeto Supabase
+pnpm dev
+```
+
+Acesse http://localhost:3000.
+
+Para gerar os ícones do aplicativo a partir do logotipo:
+
+```bash
+pnpm icons
+```
+
+## Banco de dados
+
+As migrations ficam em `supabase/migrations` e devem ser aplicadas na ordem no SQL Editor do Supabase:
+
+1. `0001_schema.sql` — tabelas, tipos, espaços, departamentos e regras de bloqueio.
+2. `0002_functions.sql` — funções de criação/aprovação de reserva, calendário público e retenção.
+3. `0003_rls.sql` — políticas de acesso por linha.
+4. `0004_storage.sql` — bucket privado para fotos de vistoria.
+5. `0005_contacts.sql` — dados públicos de contato e ajuste de privacidade.
+
+Testes das regras de negócio (PostgreSQL local):
+
+```bash
+psql -f supabase/tests/00_local_bootstrap.sql   # apenas para ambiente local
+psql -f supabase/tests/01_rules_test.sql
+```
+
+## Variáveis de ambiente
+
+| Variável | Uso |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública usada no navegador |
+| `SUPABASE_SERVICE_ROLE_KEY` | Somente na rotina diária de manutenção, nunca no cliente |
+| `CRON_SECRET` | Protege a rota `/api/cron` |
+
+Nenhuma chave fica no código. No Supabase e na Vercel elas são configuradas como variáveis de ambiente.
+
+## Administrador inicial
+
+O e-mail definido em `app_settings.admin_emails` entra automaticamente como administrador aprovado no primeiro cadastro. O valor inicial é `douglasousa@hotmail.com` e pode ser alterado em **Painel → Ajustes**. Novos administradores são promovidos apenas por outro administrador, em **Painel → Usuários**.
+
+## Manutenção automática
+
+A rota `/api/cron` roda uma vez por dia pela Vercel:
+
+- mantém o projeto do Supabase ativo, evitando a pausa por inatividade do plano gratuito;
+- apaga reservas mais antigas que o período de retenção configurado (2 anos por padrão), liberando espaço no banco.
+
+O plano gratuito do Supabase oferece 500 MB de banco e 1 GB de arquivos, o que cobre com folga o uso de uma igreja local.
+
+## Publicação
+
+O projeto é publicado na Vercel com implantação automática a cada push na branch `main`. Antes da publicação em produção, o preview da Vercel serve para validação.
+
+## Segurança
+
+- RLS em todas as tabelas: membros veem apenas as próprias reservas; o calendário público expõe ocupação sem nomes, telefones ou departamentos de terceiros.
+- Administradores identificados por papel (`admin`) no banco, com proteção contra autopromoção.
+- Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
+- Chaves de serviço apenas no servidor.

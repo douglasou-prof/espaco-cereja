@@ -1,0 +1,110 @@
+export type UserRole = "admin" | "user";
+export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled";
+
+export interface Profile {
+  id: string;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  role: UserRole;
+  is_approved: boolean;
+  created_at: string;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  active: boolean;
+  sort_order: number;
+}
+
+export interface Space {
+  id: string;
+  name: string;
+  description: string | null;
+  sort_order: number;
+}
+
+export interface Booking {
+  id: string;
+  user_id: string;
+  requester_name: string;
+  requester_phone: string;
+  requester_email: string | null;
+  department_id: string | null;
+  event_type: string;
+  estimated_audience: number;
+  booking_date: string;
+  start_time: string;
+  end_time: string;
+  starts_at: string;
+  ends_at: string;
+  spaces: string[];
+  use_ping_pong: boolean;
+  use_foosball: boolean;
+  needs_keys: boolean;
+  block_soccer_field: boolean;
+  requester_notes: string | null;
+  admin_decision_notes: string | null;
+  admin_post_use_notes: string | null;
+  status: BookingStatus;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  rules_accepted: boolean;
+  rules_accepted_at: string | null;
+  created_at: string;
+  departments?: { name: string } | null;
+  profiles?: { full_name: string; phone: string | null } | null;
+}
+
+export interface CalendarEntry {
+  id: string | null;
+  kind: "booking" | "block";
+  spaces: string[];
+  label: string;
+  starts_at: string;
+  ends_at: string;
+  status: string;
+  is_mine: boolean;
+  event_type: string | null;
+  department_name: string | null;
+  requester_name: string | null;
+}
+
+export interface BlockedRule {
+  id: string;
+  label: string;
+  weekday: number;
+  start_time: string;
+  duration: string;
+  spaces: string[];
+  active: boolean;
+}
+
+export interface AppSettings {
+  id: number;
+  church_name: string;
+  church_address: string;
+  venue_name: string;
+  min_advance_days: number;
+  admin_emails: string[];
+  email_notifications: boolean;
+  retention_years: number;
+}
+
+export interface InspectionReport {
+  id: string;
+  booking_id: string;
+  user_id: string;
+  description: string;
+  photo_urls: string[];
+  created_at: string;
+}
+
+export interface BookingNote {
+  id: string;
+  booking_id: string;
+  author_name: string | null;
+  note: string;
+  created_at: string;
+}
