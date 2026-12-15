@@ -29,7 +29,7 @@ create table if not exists public.app_settings (
 );
 
 insert into public.app_settings (id, admin_emails)
-values (1, array['douglasousa@hotmail.com'])
+values (1, array['douglasousa@hotmail.com','douglasousa@gmail.com'])
 on conflict (id) do nothing;
 
 -- ---------- Perfis ----------
