@@ -119,6 +119,7 @@ $$;;
 revoke all on function public.create_booking(text, text, text, uuid, text, integer, date, time, time, text[], boolean, boolean, boolean, boolean, text, boolean, text) from public, anon;
 grant execute on function public.create_booking(text, text, text, uuid, text, integer, date, time, time, text[], boolean, boolean, boolean, boolean, text, boolean, text) to authenticated;
 
+drop function if exists public.public_calendar(date, date);
 create or replace function public.public_calendar(p_from date, p_to date)
 returns table (
   id uuid,

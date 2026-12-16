@@ -89,6 +89,13 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.8.1
+
+- Campo "Qual evento? (descreva)" quando departamento ou tipo de evento for "Outro"; o texto aparece na reserva, agenda e painel.
+- Reservas aprovadas de "Evento Particular" mostram o nome de quem solicitou.
+- Agenda, agenda pública, minhas reservas, painel admin e aviso de pendências atualizam em tempo real (e a cada 20 s como reserva).
+- Banco migrado para o projeto euonyfqndibxqzgyofvh (conta IASD_Assis Chateaubriand); migração 0016.
+
 ## Versão 1.8.0
 - Agenda: lista do dia no celular reorganizada (horário "até HH:mm", textos quebrando linha em vez de cortar).
 - Agenda: reservas aprovadas de "Evento Particular" (membro ou pessoa da comunidade) mostram o nome de quem solicitou. Requer a migração 0015.
