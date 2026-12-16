@@ -89,6 +89,15 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.9.0
+- Banco de dados migrado para a nova conta Supabase (projeto novo, sem trazer dados antigos).
+- Administrador pode cancelar reserva já aprovada, com motivo obrigatório (aparece no histórico).
+- Administrador pode reservar em horários/dias bloqueados.
+- "Evento Particular de Membro" e "Evento Particular de pessoa da comunidade (não membro)": o formulário pede o nome de quem vai usar; depois de aprovada, a agenda pública mostra "Solicitado por: <nome>".
+- Atualização automática das telas (reservas, agenda, bloqueios) sem precisar recarregar.
+- Bloqueio "dia completo" vale para qualquer área.
+- Correções: erro de tela em Minhas reservas e em Admin hoje.
+
 ## Versão 1.8.1
 
 - Campo "Qual evento? (descreva)" quando departamento ou tipo de evento for "Outro"; o texto aparece na reserva, agenda e painel.

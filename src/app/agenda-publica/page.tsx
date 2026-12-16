@@ -14,6 +14,7 @@ import type { CalendarEntry } from "@/lib/types";
 import { dateToISO, formatDateLongBR, formatTimeRange, spaceShort } from "@/lib/utils";
 
 interface PublicRow {
+  requester?: string | null;
   kind: "booking" | "block";
   spaces: string[];
   label: string;
@@ -67,7 +68,7 @@ export default function PublicAgendaPage() {
         is_mine: false,
         event_type: row.kind === "booking" ? row.label : null,
         department_name: row.department,
-        requester_name: null,
+        requester_name: row.requester ?? null,
       })),
     [rows],
   );
@@ -90,7 +91,7 @@ export default function PublicAgendaPage() {
           <p className="text-xs text-slate-400">{CHURCH_ADDRESS}</p>
           <p className="mt-2 max-w-md rounded-xl bg-white px-3 py-2 text-xs text-slate-500 ring-1 ring-slate-200">
             Esta agenda é só para consulta. Aparecem apenas os horários reservados, as áreas e o
-            departamento. Dados pessoais de quem reservou não são exibidos.
+            departamento. Em eventos particulares aparece o nome de quem solicitou; demais dados pessoais não são exibidos.
           </p>
         </header>
 
@@ -177,6 +178,12 @@ export default function PublicAgendaPage() {
                         ? `Indisponível: ${row.label}`
                         : [row.department, row.label].filter(Boolean).join(" · ")}
                     </p>
+                    {row.kind !== "block" && row.requester && (
+                      <p className="text-sm font-semibold text-brand-900">
+                        <span className="font-normal text-slate-500">Solicitado por: </span>
+                        {row.requester}
+                      </p>
+                    )}
                     <p className="text-xs text-slate-500">{row.spaces.map(spaceShort).join(" + ")}</p>
                   </div>
                 </div>

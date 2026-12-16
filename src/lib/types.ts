@@ -47,6 +47,7 @@ export interface Booking {
   requester_notes: string | null;
   custom_label?: string | null;
   admin_decision_notes: string | null;
+  cancel_reason?: string | null;
   admin_post_use_notes: string | null;
   status: BookingStatus;
   reviewed_by: string | null;

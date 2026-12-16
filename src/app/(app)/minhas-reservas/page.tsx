@@ -84,12 +84,13 @@ export default function MinhasReservasPage() {
   useEffect(() => {
     load();
     const supabase = createClient();
-  useLiveRefresh(load, ['bookings']);
     supabase.rpc("contact_info").then(({ data }) => {
       const info = data as { admin_whatsapps?: string[] } | null;
       setAdminWhats(info?.admin_whatsapps ?? []);
     });
   }, [load]);
+
+  useLiveRefresh(load, ["bookings"]);
 
   const today = todayISO();
 

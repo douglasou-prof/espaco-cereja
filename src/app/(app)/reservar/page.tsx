@@ -207,6 +207,10 @@ function ReservarForm() {
       setError("Escolha o departamento ou ministério.");
       return;
     }
+    if (name.trim().length < 3) {
+      setError(isParticular ? `Informe ${isParticularMember ? "o nome do membro" : "o nome da pessoa da comunidade"}.` : "Informe o nome completo.");
+      return;
+    }
     if (isOther && customLabel.trim().length < 3) {
       setError("Descreva o evento escolhido em “Outro”.");
       return;
@@ -269,6 +273,22 @@ function ReservarForm() {
 
   const departmentName = departments.find((d) => d.id === departmentId)?.name ?? "";
   const isOther = departmentName === "Outro" || eventType === "Outro";
+  const isParticularMember = departmentName === "Evento Particular de Membro";
+  const isParticularCommunity =
+    departmentName.startsWith("Evento Particular") && departmentName.toLowerCase().includes("comunidade");
+  const isParticular = isParticularMember || isParticularCommunity;
+  const requesterNameLabel = isParticularMember
+    ? "Nome do membro que fará a reserva"
+    : isParticularCommunity
+      ? "Nome da pessoa da comunidade que fará a reserva"
+      : "Nome completo";
+  function onDepartmentChange(value: string) {
+    setDepartmentId(value);
+    const dep = departments.find((d) => d.id === value)?.name ?? "";
+    // Em reserva de pessoa da comunidade, o nome precisa ser digitado (não vem preenchido).
+    if (dep.startsWith("Evento Particular") && dep.toLowerCase().includes("comunidade")) setName("");
+    else if (dep === "Evento Particular de Membro" && !name.trim()) setName(profile.full_name);
+  }
   const eventTitle = isOther && customLabel.trim() ? customLabel.trim() : eventType;
   const whatsappMessage = [
     `Olá! Solicitei uma reserva no ${"Espaço CEREJA"}.`,
@@ -566,7 +586,7 @@ function ReservarForm() {
             id="department"
             className="input"
             value={departmentId}
-            onChange={(e) => setDepartmentId(e.target.value)}
+            onChange={(e) => onDepartmentChange(e.target.value)}
             required
           >
             {departments.map((department) => (
@@ -704,7 +724,7 @@ function ReservarForm() {
         <h2 className="section-title">Solicitante</h2>
         <div>
           <label className="label" htmlFor="name">
-            Nome completo
+            {requesterNameLabel}
           </label>
           <input
             id="name"
@@ -713,6 +733,11 @@ function ReservarForm() {
             onChange={(e) => setName(e.target.value)}
             required
           />
+          {isParticular && (
+            <p className="mt-1 text-xs text-slate-500">
+              Esse nome aparece na agenda pública depois que a reserva for aprovada.
+            </p>
+          )}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>

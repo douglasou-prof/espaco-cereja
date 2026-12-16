@@ -5,6 +5,7 @@ import { addDays, format } from "date-fns";
 import {
   Check,
   ChevronDown,
+  Ban,
   Loader2,
   MessageCircle,
   Phone,
@@ -223,6 +224,7 @@ function BookingModal({
   const [notes, setNotes] = useState<BookingNote[]>([]);
   const [decision, setDecision] = useState("");
   const [postNote, setPostNote] = useState("");
+  const [cancelReason, setCancelReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadingNotes, setLoadingNotes] = useState(true);
@@ -258,6 +260,28 @@ function BookingModal({
       setError(rpcError.message.replace(/^.*?:\s*/, ""));
       return;
     }
+    onChanged();
+  }
+
+  async function cancelBooking() {
+    if (cancelReason.trim().length < 3) {
+      setError("Informe o motivo do cancelamento.");
+      return;
+    }
+    if (!window.confirm("Cancelar esta reserva? O motivo ficará registrado e o solicitante deve ser avisado.")) return;
+    setSaving(true);
+    setError(null);
+    const supabase = createClient();
+    const { error: rpcError } = await supabase.rpc("cancel_booking", {
+      p_booking_id: booking.id,
+      p_reason: cancelReason.trim(),
+    });
+    setSaving(false);
+    if (rpcError) {
+      setError(rpcError.message.replace(/^.*?:\s*/, ""));
+      return;
+    }
+    setCancelReason("");
     onChanged();
   }
 
@@ -426,6 +450,39 @@ function BookingModal({
                   <X className="h-4 w-4" /> Recusar
                 </button>
               </div>
+            </div>
+          )}
+
+          {booking.status === "approved" && (
+            <div className="space-y-2 rounded-xl border border-cherry-200 bg-cherry-50 p-3">
+              <p className="text-xs font-semibold text-cherry-700">Cancelar reserva aprovada</p>
+              <label className="label" htmlFor="cancelReason">
+                Motivo do cancelamento (obrigatório)
+              </label>
+              <textarea
+                id="cancelReason"
+                className="input min-h-[70px] text-sm"
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder="Ex.: evento remarcado pelo departamento, problema no espaço."
+              />
+              {error && <p className="text-xs text-cherry-700">{error}</p>}
+              <button
+                type="button"
+                className="btn-danger w-full"
+                onClick={cancelBooking}
+                disabled={saving}
+              >
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ban className="h-4 w-4" />}
+                Cancelar reserva
+              </button>
+            </div>
+          )}
+
+          {booking.status === "cancelled" && booking.cancel_reason && (
+            <div className="rounded-xl bg-slate-100 p-3">
+              <p className="text-xs font-semibold text-slate-500">Motivo do cancelamento</p>
+              <p className="text-slate-700">{booking.cancel_reason}</p>
             </div>
           )}
 

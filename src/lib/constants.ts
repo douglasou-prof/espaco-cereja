@@ -83,7 +83,7 @@ export const TERMS_TEXT = [
 export const ADVANCE_WARNING =
   "Atenção: esta solicitação está sendo feita com menos de 3 dias de antecedência. O prazo recomendado de 3 dias é necessário para garantir que algum administrador tenha tempo hábil de verificar o pedido e aprovar ou fazer ressalvas. Sua solicitação ficará sujeita à disponibilidade de análise da administração.";
 
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "1.9.0";
 
 export const DEVELOPER = {
   name: "Douglas Barbosa Sousa",

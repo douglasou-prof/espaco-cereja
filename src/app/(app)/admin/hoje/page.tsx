@@ -161,9 +161,10 @@ export default function AdminTodayPage() {
   useEffect(() => {
     load();
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
-  useLiveRefresh(load, ['bookings']);
     return () => window.clearInterval(timer);
   }, [load]);
+
+  useLiveRefresh(load, ["bookings"]);
 
   const { inUse, upcoming, pending, keys } = useMemo(() => {
     const approved = bookings.filter((booking) => booking.status === "approved");
