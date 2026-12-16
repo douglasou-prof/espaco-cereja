@@ -89,6 +89,9 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.7.5
+- Tela de entrada: logo da igreja maior no painel azul.
+
 ## Versão 1.7.4
 - Tela de entrada: removido o nome da igreja repetido acima do título (já consta no rodapé do painel).
 

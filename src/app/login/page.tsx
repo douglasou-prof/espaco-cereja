@@ -47,8 +47,8 @@ export default function LoginPage() {
         <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/5" />
 
         <div className="relative flex w-full flex-col p-12">
-          <div className="w-fit rounded-2xl bg-white px-5 py-4">
-            <Logo className="max-h-20" />
+          <div className="w-[82%] max-w-[380px] rounded-2xl bg-white p-7 shadow-lg">
+            <Logo />
           </div>
 
           <div className="flex flex-1 flex-col justify-center py-10">
