@@ -107,8 +107,8 @@ export default function AdminTodayPage() {
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(() => Date.now());
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (background = false) => {
+    if (!background) setLoading(true);
     const supabase = createClient();
     const today = todayISO();
     const tomorrow = dateToISO(addDays(new Date(), 1));
@@ -164,7 +164,7 @@ export default function AdminTodayPage() {
     return () => window.clearInterval(timer);
   }, [load]);
 
-  useLiveRefresh(load, ["bookings"]);
+  useLiveRefresh(() => load(true), ["bookings"]);
 
   const { inUse, upcoming, pending, keys } = useMemo(() => {
     const approved = bookings.filter((booking) => booking.status === "approved");
@@ -225,7 +225,7 @@ export default function AdminTodayPage() {
           <h1 className="text-xl font-semibold">Hoje</h1>
           <p className="text-sm capitalize text-slate-500">{formatDateLongBR(todayISO())}</p>
         </div>
-        <button type="button" className="btn-secondary px-3 py-2 text-xs" onClick={load}>
+        <button type="button" className="btn-secondary px-3 py-2 text-xs" onClick={() => load()}>
           <RefreshCw className="h-4 w-4" /> Atualizar
         </button>
       </div>

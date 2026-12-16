@@ -41,8 +41,8 @@ export default function AdminBookingsPage() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Booking | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (background = false) => {
+    if (!background) setLoading(true);
     const supabase = createClient();
     let query = supabase
       .from("bookings")
@@ -63,7 +63,7 @@ export default function AdminBookingsPage() {
     load();
   }, [load]);
 
-  useLiveRefresh(load, ['bookings', 'booking_notes']);
+  useLiveRefresh(() => load(true), ['bookings', 'booking_notes']);
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();

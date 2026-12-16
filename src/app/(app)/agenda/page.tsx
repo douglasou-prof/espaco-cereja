@@ -45,8 +45,8 @@ export default function AgendaPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (background = false) => {
+    if (!background) setLoading(true);
     setError(null);
     const supabase = createClient();
     const from = dateToISO(startOfMonth(month));
@@ -70,7 +70,7 @@ export default function AgendaPage() {
     load();
   }, [load]);
 
-  useLiveRefresh(load, ['bookings', 'manual_blocks', 'blocked_rules', 'departments']);
+  useLiveRefresh(() => load(true), ['bookings', 'manual_blocks', 'blocked_rules', 'departments']);
 
   const filtered = useMemo(() => {
     if (filter === "todos") return entries;

@@ -45,8 +45,8 @@ export default function MinhasReservasPage() {
   const [adminWhats, setAdminWhats] = useState<string[]>([]);
   const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (background = false) => {
+    if (!background) setLoading(true);
     const supabase = createClient();
     const { data } = await supabase
       .from("bookings")
@@ -90,7 +90,7 @@ export default function MinhasReservasPage() {
     });
   }, [load]);
 
-  useLiveRefresh(load, ["bookings"]);
+  useLiveRefresh(() => load(true), ["bookings"]);
 
   const today = todayISO();
 

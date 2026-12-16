@@ -30,8 +30,8 @@ export default function PublicAgendaPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (background = false) => {
+    if (!background) setLoading(true);
     setError(null);
     const supabase = createClient();
     const from = new Date(month.getFullYear(), month.getMonth(), 1);
@@ -41,6 +41,7 @@ export default function PublicAgendaPage() {
       p_to: to.toISOString(),
     });
     if (rpcError) {
+      if (background) return; // atualização de fundo falhou: mantém o que já está na tela
       setError("Não foi possível carregar a agenda agora. Tente de novo em instantes.");
       setRows([]);
     } else {
@@ -53,7 +54,7 @@ export default function PublicAgendaPage() {
     load();
   }, [load]);
 
-  useLiveRefresh(load, ["bookings", "manual_blocks", "blocked_rules", "app_settings"], 30000);
+  useLiveRefresh(() => load(true), ["bookings", "manual_blocks", "blocked_rules", "app_settings"]);
 
   const entries = useMemo<CalendarEntry[]>(
     () =>
@@ -111,7 +112,7 @@ export default function PublicAgendaPage() {
             <button
               type="button"
               className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-              onClick={load}
+              onClick={() => load()}
               aria-label="Atualizar"
             >
               <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />

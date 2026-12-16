@@ -89,6 +89,9 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.9.1
+- Agenda e telas deixam de "piscar": atualização automática agora acontece em segundo plano (sem mostrar carregamento), a cada 60 s e quando algo muda no banco.
+
 ## Versão 1.9.0
 - Banco de dados migrado para a nova conta Supabase (projeto novo, sem trazer dados antigos).
 - Administrador pode cancelar reserva já aprovada, com motivo obrigatório (aparece no histórico).

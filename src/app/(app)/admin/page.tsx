@@ -25,8 +25,8 @@ export default function AdminHomePage() {
   const [monthCount, setMonthCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (background = false) => {
+    if (!background) setLoading(true);
     const supabase = createClient();
     const today = todayISO();
     const weekEnd = dateToISO(addDays(new Date(), 7));
@@ -68,7 +68,7 @@ export default function AdminHomePage() {
   useEffect(() => {
     load();
   }, [load]);
-  useLiveRefresh(load, ['bookings', 'profiles', 'manual_blocks']);
+  useLiveRefresh(() => load(true), ['bookings', 'profiles', 'manual_blocks']);
 
   if (loading) {
     return (

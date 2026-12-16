@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 export function useLiveRefresh(
   refresh: () => unknown,
   tables: string[],
-  pollMs = 20000,
+  pollMs = 60000,
 ) {
   const refreshRef = useRef(refresh);
   refreshRef.current = refresh;
