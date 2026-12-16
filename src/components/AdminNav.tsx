@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, CalendarCheck, LayoutDashboard, Settings, Sun, Users } from "lucide-react";
+import { BarChart3, CalendarCheck, LayoutDashboard, Package, Receipt, Settings, Sun, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -11,6 +11,8 @@ const ITEMS = [
   { href: "/admin/reservas", label: "Reservas", icon: CalendarCheck },
   { href: "/admin/usuarios", label: "Usuários", icon: Users },
   { href: "/admin/relatorios", label: "Relatórios", icon: BarChart3 },
+  { href: "/admin/gastos", label: "Gastos", icon: Receipt },
+  { href: "/admin/emprestimos", label: "Empréstimos", icon: Package },
   { href: "/admin/configuracoes", label: "Ajustes", icon: Settings },
 ];
 

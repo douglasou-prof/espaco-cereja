@@ -89,6 +89,18 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.6.0
+- **Controle de gastos (só administradores):** Admin > Gastos. Registra o que foi feito, categoria, data, valor pago, quem solicitou o serviço, fornecedor e observações. Lista por mês com total, exportação CSV e impressão.
+- **Empréstimo de itens (função oculta):**
+  - Admin > Empréstimos tem três abas: Pedidos, Liberações e Itens (catálogo).
+  - O admin libera o acesso para um membro específico. Só então o item "Empréstimos" aparece no menu da conta dele.
+  - O membro faz o pedido com itens, quantidades, data de retirada e data de entrega. Aprovação e recusa são feitas só por administradores.
+  - Na retirada: foto obrigatória do que está sendo levado + termo de responsabilidade (item em perfeitas condições; defeito deve ser apontado antes da retirada).
+  - Na entrega: marca "tudo em perfeito estado" ou "teve avaria" (com descrição obrigatória). O admin aceita ou não aceita, podendo registrar observação.
+  - Se o admin não aceitar, é gerado um relatório de ocorrência (Salvar como PDF) com fotos, termo, relato e campos de assinatura para a comissão da igreja.
+  - A liberação some sozinha quando o pedido é negado, cancelado ou o item é devolvido e aceito.
+- Fotos ficam em bucket privado `emprestimos` (cada membro só acessa a própria pasta; admin vê todas).
+
 ## Versão 1.5.0
 - Relatórios: período (mês atual, anterior, últimos 3 meses, ano, datas à escolha), horas de uso por departamento, área e mês, exportação "Resumo" e "Reservas" para Excel e impressão/PDF.
 - Agenda pública (/agenda-publica): página só de leitura, sem dados pessoais, para compartilhar em grupos e redes sociais. Liga/desliga em Admin > Ajustes.

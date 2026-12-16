@@ -13,6 +13,7 @@ import {
   Info,
   LifeBuoy,
   LogOut,
+  Package,
   Share,
   Smartphone,
   X,
@@ -41,6 +42,7 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [showIosTip, setShowIosTip] = useState(false);
   const [supportWhats, setSupportWhats] = useState<string | null>(null);
+  const [loanAccess, setLoanAccess] = useState(false);
 
   const isAdmin = profile.role === "admin";
 
@@ -62,6 +64,9 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
     supabase
       .rpc("app_public_info")
       .then(({ data }) => setSupportWhats((data as { support_whatsapp: string | null } | null)?.support_whatsapp ?? null));
+    supabase
+      .rpc("has_loan_access")
+      .then(({ data }) => setLoanAccess(Boolean(data)));
   }, []);
 
   const items = isAdmin ? [...NAV, { href: "/admin", label: "Painel", icon: LayoutDashboard }] : NAV;
@@ -164,6 +169,14 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
               >
                 <Download className="h-4 w-4" /> Instalar no celular
               </button>
+              {(loanAccess || isAdmin) && (
+                <Link
+                  href={isAdmin ? "/admin/emprestimos" : "/emprestimos"}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                >
+                  <Package className="h-4 w-4" /> Empréstimos
+                </Link>
+              )}
               <Link
                 href="/agenda-publica"
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"

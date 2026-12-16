@@ -141,3 +141,62 @@ export interface WaitlistEntry {
   notified_at: string | null;
   profiles?: { full_name: string; phone: string | null } | null;
 }
+
+export type ExpenseCategory = "manutencao" | "limpeza" | "material" | "outros";
+
+export interface Expense {
+  id: string;
+  expense_date: string;
+  description: string;
+  category: ExpenseCategory;
+  amount_cents: number;
+  requester_name: string | null;
+  supplier: string | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface LoanItem {
+  id: string;
+  name: string;
+  active: boolean;
+  sort_order: number;
+}
+
+export type LoanStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "out"
+  | "return_pending"
+  | "completed"
+  | "return_rejected"
+  | "cancelled";
+
+export interface LoanLine {
+  id: string;
+  item_id: string | null;
+  item_name: string;
+  quantity: number;
+}
+
+export interface Loan {
+  id: string;
+  user_id: string;
+  status: LoanStatus;
+  pickup_date: string;
+  return_date: string;
+  notes: string | null;
+  photo_paths: string[];
+  term_accepted_at: string | null;
+  picked_up_at: string | null;
+  returned_at: string | null;
+  return_condition: "ok" | "damaged" | null;
+  damage_notes: string | null;
+  admin_decision_notes: string | null;
+  admin_return_notes: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  loan_lines?: LoanLine[];
+  profiles?: { full_name: string; phone: string | null; email: string | null } | null;
+}

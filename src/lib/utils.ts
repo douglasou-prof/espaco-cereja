@@ -128,3 +128,13 @@ export function downloadCSV(filename: string, rows: (string | number | null | un
   link.click();
   URL.revokeObjectURL(url);
 }
+
+export function formatBRL(cents: number): string {
+  return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+/** Converte o que foi digitado (ex.: "1.234,56") em centavos. */
+export function parseMoneyToCents(value: string): number {
+  const digits = onlyDigits(value);
+  return digits ? Number(digits) : 0;
+}
