@@ -26,3 +26,19 @@ export const ACTIVE_LOAN_STATUSES: LoanStatus[] = ["pending", "approved", "out",
 
 export const LOAN_TERM_TEXT =
   "Declaro que os itens abaixo estão em perfeitas condições de uso no momento da retirada. Se qualquer item estiver estragado, danificado ou incompleto, comprometo-me a informar antes da retirada e registrar em foto. Comprometo-me a devolver todos os itens no prazo combinado e em bom estado de conservação, respondendo por danos, perdas ou extravios durante o período de empréstimo, e a ressarcir o custo de reparo ou reposição quando solicitado pela administração da igreja.";
+
+export const MINISTRY_SUGGESTIONS = [
+  "Ministério Jovem",
+  "Desbravadores",
+  "Aventureiros",
+  "Ministério da Mulher",
+  "Ministério da Família",
+  "Ministério da Música",
+  "Ministério Infantil",
+  "Ministério Pessoal",
+  "Escola Sabatina",
+  "Mordomia Cristã",
+  "Ação Social",
+  "Secretaria",
+  "Diretoria da Igreja",
+];

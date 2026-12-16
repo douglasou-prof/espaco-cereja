@@ -28,7 +28,7 @@ const { data: hidden } = await member.from("loan_items").select("id");
 ok((hidden ?? []).length === 0, "membro sem liberação não vê itens");
 const { data: acc0 } = await member.rpc("has_loan_access");
 ok(acc0 === false, "has_loan_access=false antes");
-const noAcc = await member.rpc("loan_create", { p_pickup: "2026-12-20", p_return: "2026-12-22", p_items: [{ item_id: item.id, quantity: 1 }], p_notes: "" });
+const noAcc = await member.rpc("loan_create", { p_pickup: "2026-12-20", p_return: "2026-12-22", p_items: [{ item_id: item.id, quantity: 1 }], p_notes: "", p_event: "Teste" });
 ok(!!noAcc.error, "membro sem liberação não consegue pedir", noAcc.error?.message ?? "");
 
 // admin libera
@@ -44,7 +44,9 @@ const { data: vis } = await member.from("loan_items").select("id");
 ok((vis ?? []).length > 0, "membro liberado vê itens");
 
 // pedido
-const c1 = await member.rpc("loan_create", { p_pickup: "2026-12-20", p_return: "2026-12-22", p_items: [{ item_id: item.id, quantity: 2 }], p_notes: "Evento" });
+const noEv = await member.rpc("loan_create", { p_pickup: "2026-12-20", p_return: "2026-12-22", p_items: [{ item_id: item.id, quantity: 2 }], p_notes: "", p_event: "", p_ministry: "Ministério Jovem" });
+ok(!!noEv.error, "pedido exige evento", noEv.error?.message ?? "");
+const c1 = await member.rpc("loan_create", { p_pickup: "2026-12-20", p_return: "2026-12-22", p_items: [{ item_id: item.id, quantity: 2 }], p_notes: "Evento", p_event: "Acampamento de jovens", p_ministry: "Ministério Jovem" });
 ok(!c1.error, "membro cria pedido", c1.error?.message ?? "");
 const loan1 = c1.data;
 const revBad = await member.rpc("loan_review", { p_loan_id: loan1, p_decision: "approved", p_notes: "" });
@@ -74,14 +76,14 @@ const rj0 = await admin.rpc("loan_return_review", { p_loan_id: loan1, p_approve:
 ok(!!rj0.error, "recusa exige motivo", rj0.error?.message ?? "");
 const rj = await admin.rpc("loan_return_review", { p_loan_id: loan1, p_approve: false, p_notes: "Avaria não aceita; levar à comissão." });
 ok(!rj.error, "admin não aceita entrega", rj.error?.message ?? "");
-const { data: l1 } = await member.from("loans").select("status, return_condition, photo_paths, term_accepted_at").eq("id", loan1).single();
-ok(l1?.status === "return_rejected" && l1?.term_accepted_at && l1?.photo_paths?.length === 1, "status return_rejected + foto + termo", JSON.stringify(l1));
+const { data: l1 } = await member.from("loans").select("status, event_name, ministry, return_condition, photo_paths, term_accepted_at").eq("id", loan1).single();
+ok(l1?.event_name === "Acampamento de jovens" && l1?.ministry === "Ministério Jovem" && l1?.status === "return_rejected" && l1?.term_accepted_at && l1?.photo_paths?.length === 1, "status return_rejected + foto + termo", JSON.stringify(l1));
 const { data: acc2 } = await member.rpc("has_loan_access");
 ok(acc2 === false, "acesso fecha sozinho após recusa");
 
 // segundo ciclo: aprova + entrega ok aceita
 await admin.rpc("grant_loan_access", { p_user_id: memberId, p_active: true });
-const c2 = await member.rpc("loan_create", { p_pickup: "2026-12-23", p_return: "2026-12-24", p_items: [{ item_id: item.id, quantity: 1 }], p_notes: "" });
+const c2 = await member.rpc("loan_create", { p_pickup: "2026-12-23", p_return: "2026-12-24", p_items: [{ item_id: item.id, quantity: 1 }], p_notes: "", p_event: "Teste ciclo" });
 await admin.rpc("loan_review", { p_loan_id: c2.data, p_decision: "approved", p_notes: "" });
 await member.rpc("loan_pickup", { p_loan_id: c2.data, p_photo_paths: [`${memberId}/teste-2.jpg`], p_term: true });
 await member.rpc("loan_return", { p_loan_id: c2.data, p_condition: "ok", p_damage_notes: "" });
@@ -92,7 +94,7 @@ ok(acc3 === false, "acesso fecha sozinho após devolução");
 
 // terceiro ciclo: recusa de pedido fecha acesso
 await admin.rpc("grant_loan_access", { p_user_id: memberId, p_active: true });
-const c3 = await member.rpc("loan_create", { p_pickup: "2026-12-25", p_return: "2026-12-26", p_items: [{ item_id: item.id, quantity: 1 }], p_notes: "" });
+const c3 = await member.rpc("loan_create", { p_pickup: "2026-12-25", p_return: "2026-12-26", p_items: [{ item_id: item.id, quantity: 1 }], p_notes: "", p_event: "Teste ciclo" });
 await admin.rpc("loan_review", { p_loan_id: c3.data, p_decision: "rejected", p_notes: "Indisponível" });
 const { data: acc4 } = await member.rpc("has_loan_access");
 ok(acc4 === false, "acesso fecha sozinho após pedido negado");

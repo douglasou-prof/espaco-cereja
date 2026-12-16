@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useProfile } from "@/components/profile-context";
 import { createClient } from "@/lib/supabase/client";
-import { ACTIVE_LOAN_STATUSES, LOAN_STATUS_LABEL, LOAN_STATUS_TONE, LOAN_TERM_TEXT } from "@/lib/loans";
+import { ACTIVE_LOAN_STATUSES, LOAN_STATUS_LABEL, LOAN_STATUS_TONE, LOAN_TERM_TEXT, MINISTRY_SUGGESTIONS } from "@/lib/loans";
 import type { Loan, LoanItem } from "@/lib/types";
 import { cn, dateToISO, formatDateBR, todayISO } from "@/lib/utils";
 
@@ -34,6 +34,8 @@ export default function EmprestimosPage() {
   const [returnDate, setReturnDate] = useState(dateToISO(new Date(Date.now() + 2 * 86_400_000)));
   const [chosen, setChosen] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState("");
+  const [eventName, setEventName] = useState("");
+  const [ministry, setMinistry] = useState("");
   const [saving, setSaving] = useState(false);
 
   const [pickupFor, setPickupFor] = useState<Loan | null>(null);
@@ -78,6 +80,10 @@ export default function EmprestimosPage() {
     event.preventDefault();
     setError(null);
     setMessage(null);
+    if (eventName.trim().length < 3) {
+      setError("Informe para qual evento é o empréstimo.");
+      return;
+    }
     if (chosenList.length === 0) {
       setError("Escolha pelo menos um item e a quantidade.");
       return;
@@ -93,6 +99,8 @@ export default function EmprestimosPage() {
       p_return: returnDate,
       p_items: chosenList,
       p_notes: notes.trim() || null,
+      p_event: eventName.trim(),
+      p_ministry: ministry.trim() || null,
     });
     setSaving(false);
     if (rpcError) {
@@ -101,6 +109,8 @@ export default function EmprestimosPage() {
     }
     setChosen({});
     setNotes("");
+    setEventName("");
+    setMinistry("");
     setMessage("Pedido enviado. Aguarde a aprovação do administrador.");
     load();
   }
@@ -223,6 +233,41 @@ export default function EmprestimosPage() {
             </div>
           </div>
 
+          <div>
+            <label className="label" htmlFor="event">
+              Para qual evento? <span className="text-cherry-600">*</span>
+            </label>
+            <input
+              id="event"
+              className="input"
+              placeholder="Ex.: Acampamento de jovens, Casamento, Programa de sábado"
+              value={eventName}
+              onChange={(e) => setEventName(e.target.value)}
+              maxLength={150}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="label" htmlFor="ministry">
+              Ministério da igreja (opcional)
+            </label>
+            <input
+              id="ministry"
+              className="input"
+              list="loan-ministries"
+              placeholder="Ex.: Ministério Jovem, Desbravadores, Mulheres Adventistas"
+              value={ministry}
+              onChange={(e) => setMinistry(e.target.value)}
+              maxLength={100}
+            />
+            <datalist id="loan-ministries">
+              {MINISTRY_SUGGESTIONS.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="pickup">
@@ -261,7 +306,7 @@ export default function EmprestimosPage() {
             <textarea
               id="notes"
               className="input min-h-[70px]"
-              placeholder="Para que você vai usar? Ex.: acampamento do departamento de jovens."
+              placeholder="Alguma informação a mais? Ex.: precisamos montar no sábado à tarde."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
@@ -296,6 +341,12 @@ export default function EmprestimosPage() {
                 </li>
               ))}
             </ul>
+            {loan.event_name && (
+              <p className="text-xs text-slate-600">
+                Evento: <strong>{loan.event_name}</strong>
+                {loan.ministry && <> · Ministério: {loan.ministry}</>}
+              </p>
+            )}
             {loan.notes && <p className="text-xs text-slate-500">Obs.: {loan.notes}</p>}
             {loan.admin_decision_notes && (
               <p className="rounded-xl bg-white p-2 text-xs text-slate-600 ring-1 ring-slate-200">

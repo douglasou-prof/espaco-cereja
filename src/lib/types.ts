@@ -187,6 +187,8 @@ export interface Loan {
   pickup_date: string;
   return_date: string;
   notes: string | null;
+  event_name: string | null;
+  ministry: string | null;
   photo_paths: string[];
   term_accepted_at: string | null;
   picked_up_at: string | null;

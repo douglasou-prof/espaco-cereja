@@ -100,6 +100,12 @@ export default function LoanReportPage() {
         </section>
 
         <section>
+          <p className="text-xs font-semibold uppercase text-slate-500">Evento</p>
+          <p>{loan.event_name ?? "-"}</p>
+          {loan.ministry && <p className="text-xs text-slate-600">Ministério: {loan.ministry}</p>}
+        </section>
+
+        <section>
           <p className="text-xs font-semibold uppercase text-slate-500">Itens</p>
           <table className="mt-1 w-full text-left">
             <thead>

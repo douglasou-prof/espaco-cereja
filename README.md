@@ -89,6 +89,10 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.6.1
+- Empréstimo: o membro informa **para qual evento** está pedindo (obrigatório) e, se for o caso, **qual ministério da igreja** (opcional, com sugestões: Ministério Jovem, Desbravadores, Aventureiros, Ministério da Mulher, etc.). Evento e ministério aparecem no pedido (membro e admin) e no relatório de ocorrência.
+- Migração 0014 (somente aditiva): colunas `event_name` e `ministry` em `loans`.
+
 ## Versão 1.6.0
 - **Controle de gastos (só administradores):** Admin > Gastos. Registra o que foi feito, categoria, data, valor pago, quem solicitou o serviço, fornecedor e observações. Lista por mês com total, exportação CSV e impressão.
 - **Empréstimo de itens (função oculta):**
