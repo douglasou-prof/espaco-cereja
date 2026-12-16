@@ -89,6 +89,9 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.6.2
+- Ajustes > Bloqueios recorrentes: o novo bloqueio agora pede **horário inicial e horário final** (antes era só início + quantidade de horas). Se o fim for antes do início (ex.: 20:00 às 02:00), o bloqueio termina no dia seguinte. Bloqueios antigos continuam funcionando.
+
 ## Versão 1.6.1
 - Empréstimo: o membro informa **para qual evento** está pedindo (obrigatório) e, se for o caso, **qual ministério da igreja** (opcional, com sugestões: Ministério Jovem, Desbravadores, Aventureiros, Ministério da Mulher, etc.). Evento e ministério aparecem no pedido (membro e admin) e no relatório de ocorrência.
 - Migração 0014 (somente aditiva): colunas `event_name` e `ministry` em `loans`.

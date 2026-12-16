@@ -179,12 +179,26 @@ export default function SettingsPage() {
     const spaces = form.getAll("spaces") as string[];
     if (spaces.length === 0) return;
 
+    const start = String(form.get("start_time"));
+    const end = String(form.get("end_time"));
+    if (start === end) {
+      window.alert("O horário final deve ser diferente do horário inicial.");
+      return;
+    }
+    const toMin = (value: string) => {
+      const [h, m] = value.split(":").map(Number);
+      return h * 60 + (m || 0);
+    };
+    const minutes = (toMin(end) - toMin(start) + 24 * 60) % (24 * 60) || 24 * 60;
+    const hh = String(Math.floor(minutes / 60)).padStart(2, "0");
+    const mm = String(minutes % 60).padStart(2, "0");
+
     const supabase = createClient();
     await supabase.from("blocked_rules").insert({
       label: String(form.get("label")),
       weekday: Number(form.get("weekday")),
-      start_time: String(form.get("start_time")),
-      duration: `${Number(form.get("hours"))} hours`,
+      start_time: start.length === 5 ? `${start}:00` : start,
+      duration: `${hh}:${mm}:00`,
       spaces,
     });
     event.currentTarget.reset();
@@ -554,17 +568,18 @@ export default function SettingsPage() {
                 </option>
               ))}
             </select>
-            <input name="start_time" type="time" className="input py-2 text-sm" defaultValue="18:00" required />
-            <input
-              name="hours"
-              type="number"
-              min={1}
-              max={48}
-              className="input py-2 text-sm"
-              defaultValue={2}
-              required
-            />
+            <label className="space-y-1 text-xs text-slate-500">
+              Início
+              <input name="start_time" type="time" className="input py-2 text-sm" defaultValue="18:00" required />
+            </label>
+            <label className="space-y-1 text-xs text-slate-500">
+              Fim
+              <input name="end_time" type="time" className="input py-2 text-sm" defaultValue="20:00" required />
+            </label>
           </div>
+          <p className="text-[11px] text-slate-400">
+            Se o fim for antes do início (ex.: 20:00 às 02:00), o bloqueio termina no dia seguinte.
+          </p>
           <div className="flex flex-wrap gap-2">
             {SPACES.map((space) => (
               <label key={space.id} className="flex items-center gap-1.5 text-xs text-slate-600">
