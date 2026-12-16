@@ -89,6 +89,12 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.5.0
+- Relatórios: período (mês atual, anterior, últimos 3 meses, ano, datas à escolha), horas de uso por departamento, área e mês, exportação "Resumo" e "Reservas" para Excel e impressão/PDF.
+- Agenda pública (/agenda-publica): página só de leitura, sem dados pessoais, para compartilhar em grupos e redes sociais. Liga/desliga em Admin > Ajustes.
+- Aviso no app: texto do administrador exibido no topo de todas as telas, com opção de data final.
+- Suporte: "Fale com o suporte" no menu da conta e em "Sobre o sistema", abrindo WhatsApp com versão e aparelho já preenchidos. Número editável em Admin > Ajustes.
+
 ## Versão 1.4.1
 - Rodapé em todas as telas com o nome de quem desenvolveu e a versão do sistema (link para "Sobre o sistema" no app).
 - Tela de cadastro com a seção "Quem desenvolveu este sistema?" mostrando os dados completos do desenvolvedor, a cessão dos direitos e a igreja.

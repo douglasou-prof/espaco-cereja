@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CalendarOff, Database, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { CalendarOff, Copy, Database, Globe, LifeBuoy, Loader2, Megaphone, Plus, Save, Trash2 } from "lucide-react";
 import { SPACES } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import type { AppSettings, BlockedRule, Department, ManualBlock } from "@/lib/types";
-import { cn, formatDateBR, timeLabel, todayISO } from "@/lib/utils";
+import { cn, formatDateBR, formatPhoneBR, onlyDigits, timeLabel, todayISO } from "@/lib/utils";
 
 const WEEKDAYS = [
   "Domingo",
@@ -44,6 +44,12 @@ export default function SettingsPage() {
   const [rules, setRules] = useState<BlockedRule[]>([]);
   const [manualBlocks, setManualBlocks] = useState<ManualBlock[]>([]);
   const [blockError, setBlockError] = useState<string | null>(null);
+  const [banner, setBanner] = useState({ text: "", active: false, until: "" });
+  const [supportPhone, setSupportPhone] = useState("");
+  const [publicAgenda, setPublicAgenda] = useState(true);
+  const [extraMessage, setExtraMessage] = useState<string | null>(null);
+  const [extraSaving, setExtraSaving] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [newDepartment, setNewDepartment] = useState("");
   const [dbSize, setDbSize] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -65,6 +71,15 @@ export default function SettingsPage() {
     const data = settingsResult.data as AppSettings | null;
     setSettings(data);
     setAdminEmails((data?.admin_emails ?? []).join(", "));
+    if (data) {
+      setBanner({
+        text: data.banner_text ?? "",
+        active: data.banner_active ?? false,
+        until: data.banner_until ?? "",
+      });
+      setSupportPhone(formatPhoneBR(data.support_whatsapp ?? ""));
+      setPublicAgenda(data.public_agenda_enabled ?? true);
+    }
     setDepartments((departmentsResult.data ?? []) as Department[]);
     setRules((rulesResult.data ?? []) as BlockedRule[]);
     setDbSize(typeof sizeResult.data === "number" ? sizeResult.data : null);
@@ -98,6 +113,41 @@ export default function SettingsPage() {
     setSaving(false);
     setMessage(error ? "Não foi possível salvar." : "Configurações salvas.");
     if (!error) load();
+  }
+
+  async function saveExtras() {
+    if (!settings) return;
+    if (banner.active && banner.text.trim().length < 3) {
+      setExtraMessage("Escreva o texto do aviso.");
+      return;
+    }
+    setExtraSaving(true);
+    setExtraMessage(null);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("app_settings")
+      .update({
+        banner_text: banner.text.trim() || null,
+        banner_active: banner.active,
+        banner_until: banner.until || null,
+        support_whatsapp: onlyDigits(supportPhone) ? `55${onlyDigits(supportPhone).replace(/^55/, "")}` : null,
+        public_agenda_enabled: publicAgenda,
+      })
+      .eq("id", 1);
+    setExtraSaving(false);
+    setExtraMessage(error ? "Não foi possível salvar." : "Aviso, suporte e agenda pública salvos.");
+    if (!error) load();
+  }
+
+  async function copyPublicLink() {
+    const link = `${window.location.origin}/agenda-publica`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt("Copie o link:", link);
+    }
   }
 
   async function addDepartment() {
@@ -333,6 +383,91 @@ export default function SettingsPage() {
           Salvar configurações
         </button>
       </form>
+
+      <section className="card space-y-4 p-4">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <Megaphone className="h-4 w-4 text-amber-600" /> Aviso no app
+        </h2>
+        <p className="text-xs text-slate-500">
+          Um recado rápido que aparece no topo de todas as telas do app para todos os membros.
+        </p>
+        <textarea
+          className="input min-h-[80px]"
+          placeholder="Ex.: Feriado no dia 25/12: o espaço estará fechado."
+          value={banner.text}
+          onChange={(e) => setBanner({ ...banner, text: e.target.value })}
+        />
+        <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              className="h-4 w-4 rounded"
+              checked={banner.active}
+              onChange={(e) => setBanner({ ...banner, active: e.target.checked })}
+            />
+            Aviso ativo
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            Mostrar até (opcional)
+            <input
+              type="date"
+              className="input py-1.5 text-sm"
+              value={banner.until}
+              onChange={(e) => setBanner({ ...banner, until: e.target.value })}
+            />
+          </label>
+        </div>
+
+        <div className="border-t border-slate-100 pt-4">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <LifeBuoy className="h-4 w-4 text-brand-700" /> Suporte técnico
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            WhatsApp que recebe os pedidos de ajuda do botão “Fale com o suporte”, no menu da conta.
+          </p>
+          <input
+            className="input mt-2 py-2 text-sm"
+            placeholder="(44) 92000-5827"
+            value={supportPhone}
+            onChange={(e) => setSupportPhone(formatPhoneBR(e.target.value))}
+          />
+        </div>
+
+        <div className="border-t border-slate-100 pt-4">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <Globe className="h-4 w-4 text-brand-700" /> Agenda pública
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Uma página só de leitura, que pode ser compartilhada em grupos de WhatsApp e redes
+            sociais. Mostra horários, áreas e departamento, sem dados pessoais de quem reservou.
+          </p>
+          <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              className="h-4 w-4 rounded"
+              checked={publicAgenda}
+              onChange={(e) => setPublicAgenda(e.target.checked)}
+            />
+            Agenda pública ativa
+          </label>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <code className="rounded-lg bg-slate-100 px-2 py-1 text-xs text-slate-600">
+              /agenda-publica
+            </code>
+            <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={copyPublicLink}>
+              <Copy className="h-3.5 w-3.5" /> {copied ? "Link copiado!" : "Copiar link"}
+            </button>
+          </div>
+        </div>
+
+        {extraMessage && (
+          <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">{extraMessage}</p>
+        )}
+        <button type="button" className="btn-primary" onClick={saveExtras} disabled={extraSaving}>
+          {extraSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          Salvar aviso, suporte e agenda pública
+        </button>
+      </section>
 
       <section className="card p-4">
         <h2 className="text-base font-semibold">Departamentos e ministérios</h2>

@@ -9,7 +9,9 @@ import {
   Download,
   LayoutDashboard,
   ListChecks,
+  Globe,
   Info,
+  LifeBuoy,
   LogOut,
   Share,
   Smartphone,
@@ -17,6 +19,8 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { supportLink } from "@/lib/support";
+import { AppBanner } from "./AppBanner";
 import type { Profile } from "@/lib/types";
 import { ProfileProvider } from "./profile-context";
 import { Logo } from "./Logo";
@@ -36,6 +40,7 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
   const [menuOpen, setMenuOpen] = useState(false);
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [showIosTip, setShowIosTip] = useState(false);
+  const [supportWhats, setSupportWhats] = useState<string | null>(null);
 
   const isAdmin = profile.role === "admin";
 
@@ -51,6 +56,13 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .rpc("app_public_info")
+      .then(({ data }) => setSupportWhats((data as { support_whatsapp: string | null } | null)?.support_whatsapp ?? null));
+  }, []);
 
   const items = isAdmin ? [...NAV, { href: "/admin", label: "Painel", icon: LayoutDashboard }] : NAV;
 
@@ -153,6 +165,20 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
                 <Download className="h-4 w-4" /> Instalar no celular
               </button>
               <Link
+                href="/agenda-publica"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              >
+                <Globe className="h-4 w-4" /> Agenda pública
+              </Link>
+              <a
+                href={supportLink(supportWhats, pathname, profile.full_name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              >
+                <LifeBuoy className="h-4 w-4" /> Fale com o suporte
+              </a>
+              <Link
                 href="/sobre"
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
               >
@@ -168,6 +194,8 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
             </div>
           )}
         </header>
+
+        <AppBanner />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5">{children}</main>
 

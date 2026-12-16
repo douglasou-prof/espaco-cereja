@@ -128,9 +128,12 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-4 text-center text-xs">
+          <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-xs">
             <Link href="/recuperar" className="font-medium text-slate-500 hover:text-brand-700">
               Esqueci minha senha
+            </Link>
+            <Link href="/agenda-publica" className="font-medium text-slate-500 hover:text-brand-700">
+              Ver agenda pública
             </Link>
           </p>
 

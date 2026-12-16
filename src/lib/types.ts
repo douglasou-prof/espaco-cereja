@@ -92,6 +92,11 @@ export interface AppSettings {
   admin_emails: string[];
   email_notifications: boolean;
   retention_years: number;
+  banner_text: string | null;
+  banner_active: boolean;
+  banner_until: string | null;
+  support_whatsapp: string | null;
+  public_agenda_enabled: boolean;
 }
 
 export interface InspectionReport {
