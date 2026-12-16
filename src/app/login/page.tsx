@@ -52,10 +52,7 @@ export default function LoginPage() {
           </div>
 
           <div className="flex flex-1 flex-col justify-center py-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-200">
-              Igreja Adventista do Sétimo Dia
-            </p>
-            <h1 className="mt-3 text-4xl font-bold leading-tight text-white">Gestão de Espaços</h1>
+            <h1 className="text-4xl font-bold leading-tight text-white">Gestão de Espaços</h1>
             <p className="mt-1 text-2xl font-medium text-brand-100">Espaço CEREJA</p>
             <div className="mt-6 h-1 w-16 rounded-full bg-white" />
             <p className="mt-6 max-w-md text-base leading-relaxed text-brand-100">
