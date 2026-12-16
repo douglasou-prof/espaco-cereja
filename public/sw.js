@@ -1,4 +1,4 @@
-const CACHE = "cereja-v1.7.0";
+const CACHE = "cereja-v1.7.1";
 const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/logo.svg"];
 
 self.addEventListener("install", (event) => {

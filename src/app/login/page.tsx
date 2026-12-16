@@ -47,12 +47,13 @@ export default function LoginPage() {
           <Logo className="max-h-28" />
         </div>
         <div>
-          <h1 className="text-3xl font-semibold leading-tight">
-            Reserva dos espaços da igreja, sem caderno e sem conflito de horário.
+          <div className="mb-4 h-1 w-16 rounded-full bg-white/70" />
+          <h1 className="text-3xl font-semibold leading-tight text-white">
+            Gestão de Espaços — Espaço CEREJA
           </h1>
           <p className="mt-4 max-w-sm text-sm text-brand-100">
-            Agenda da Cozinha e Espaço Coberto, Quadra, Campo e Espaço Completo, com aprovação
-            dos administradores e respeito aos horários de culto.
+            Organização, transparência e agilidade no agendamento de atividades, eventos e
+            encontros da nossa igreja.
           </p>
         </div>
         <p className="text-xs text-brand-200">
