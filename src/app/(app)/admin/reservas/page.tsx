@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from "@/components/StatusBadge";
 import { SPACES } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import type { Booking, BookingNote } from "@/lib/types";
 import {
   cn,
@@ -60,6 +61,8 @@ export default function AdminBookingsPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useLiveRefresh(load, ['bookings', 'booking_notes']);
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();

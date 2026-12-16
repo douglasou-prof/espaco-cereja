@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { createClient } from "@/lib/supabase/client";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import type { Booking, InspectionReport, WaitlistEntry } from "@/lib/types";
 import {
   dateToISO,
@@ -160,6 +161,7 @@ export default function AdminTodayPage() {
   useEffect(() => {
     load();
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+  useLiveRefresh(load, ['bookings']);
     return () => window.clearInterval(timer);
   }, [load]);
 

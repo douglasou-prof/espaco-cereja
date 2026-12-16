@@ -9,6 +9,7 @@ import { Logo } from "@/components/Logo";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { CHURCH_ADDRESS, CHURCH_NAME, APP_NAME } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import type { CalendarEntry } from "@/lib/types";
 import { dateToISO, formatDateLongBR, formatTimeRange, spaceShort } from "@/lib/utils";
 
@@ -50,6 +51,8 @@ export default function PublicAgendaPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useLiveRefresh(load, ["bookings", "manual_blocks", "blocked_rules", "app_settings"], 30000);
 
   const entries = useMemo<CalendarEntry[]>(
     () =>

@@ -45,6 +45,7 @@ export interface Booking {
   needs_keys: boolean;
   block_soccer_field: boolean;
   requester_notes: string | null;
+  custom_label?: string | null;
   admin_decision_notes: string | null;
   admin_post_use_notes: string | null;
   status: BookingStatus;
@@ -71,6 +72,7 @@ export interface CalendarEntry {
   event_type: string | null;
   department_name: string | null;
   requester_name: string | null;
+  custom_label?: string | null;
 }
 
 export interface BlockedRule {

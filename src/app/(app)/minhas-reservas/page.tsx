@@ -18,6 +18,7 @@ import {
 import { StatusBadge } from "@/components/StatusBadge";
 import { useProfile } from "@/components/profile-context";
 import { createClient } from "@/lib/supabase/client";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import type { Booking, InspectionReport, WaitlistEntry } from "@/lib/types";
 import {
   cn,
@@ -83,6 +84,7 @@ export default function MinhasReservasPage() {
   useEffect(() => {
     load();
     const supabase = createClient();
+  useLiveRefresh(load, ['bookings']);
     supabase.rpc("contact_info").then(({ data }) => {
       const info = data as { admin_whatsapps?: string[] } | null;
       setAdminWhats(info?.admin_whatsapps ?? []);

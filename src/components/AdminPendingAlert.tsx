@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import { formatDateBR, spaceShort, whatsappLink } from "@/lib/utils";
 
 type PendingBooking = {
@@ -120,6 +121,8 @@ export function AdminPendingAlert() {
       }
     });
   }, [load]);
+
+  useLiveRefresh(load, ["bookings", "profiles", "loans", "loan_access"]);
 
   const total = bookings.length + users.length + loans.length;
 

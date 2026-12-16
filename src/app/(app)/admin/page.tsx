@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { createClient } from "@/lib/supabase/client";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import type { Booking } from "@/lib/types";
 import { dateToISO, formatDateBR, spaceShort, timeLabel, todayISO } from "@/lib/utils";
 
@@ -67,6 +68,7 @@ export default function AdminHomePage() {
   useEffect(() => {
     load();
   }, [load]);
+  useLiveRefresh(load, ['bookings', 'profiles', 'manual_blocks']);
 
   if (loading) {
     return (

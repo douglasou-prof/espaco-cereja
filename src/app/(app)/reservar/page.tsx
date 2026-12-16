@@ -61,6 +61,7 @@ function ReservarForm() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [departmentId, setDepartmentId] = useState("");
   const [eventType, setEventType] = useState(EVENT_TYPES[0]);
+  const [customLabel, setCustomLabel] = useState("");
   const [audience, setAudience] = useState(30);
   const [name, setName] = useState(profile.full_name);
   const [phone, setPhone] = useState(formatPhoneBR(profile.phone ?? ""));
@@ -206,6 +207,10 @@ function ReservarForm() {
       setError("Escolha o departamento ou ministério.");
       return;
     }
+    if (isOther && customLabel.trim().length < 3) {
+      setError("Descreva o evento escolhido em “Outro”.");
+      return;
+    }
     if (needsSoccerAnswer && blockSoccer === null) {
       setError("Responda se o campo pode ser usado no mesmo horário.");
       return;
@@ -248,6 +253,7 @@ function ReservarForm() {
       p_block_soccer_field: needsSoccerAnswer ? Boolean(blockSoccer) : false,
       p_requester_notes: notes.trim() || null,
       p_rules_accepted: accepted,
+      p_custom_label: isOther ? customLabel.trim() : null,
     });
 
     setSubmitting(false);
@@ -262,6 +268,8 @@ function ReservarForm() {
   }
 
   const departmentName = departments.find((d) => d.id === departmentId)?.name ?? "";
+  const isOther = departmentName === "Outro" || eventType === "Outro";
+  const eventTitle = isOther && customLabel.trim() ? customLabel.trim() : eventType;
   const whatsappMessage = [
     `Olá! Solicitei uma reserva no ${"Espaço CEREJA"}.`,
     `Solicitante: ${name}`,
@@ -269,7 +277,7 @@ function ReservarForm() {
     `Horário: ${start} às ${end}`,
     `Área(s): ${selectedSpaces.map(spaceShort).join(", ")}`,
     `Departamento: ${departmentName}`,
-    `Evento: ${eventType}`,
+    `Evento: ${eventTitle}`,
     "",
     "Peço a análise e aprovação. Obrigado!",
   ].join("\n");
@@ -293,7 +301,7 @@ function ReservarForm() {
               {start} às {end} · {selectedSpaces.map(spaceShort).join(" + ")}
             </p>
             <p className="text-slate-600">
-              {departmentName} · {eventType}
+              {departmentName} · {eventTitle}
             </p>
           </div>
 
@@ -586,6 +594,24 @@ function ReservarForm() {
             ))}
           </select>
         </div>
+
+        {isOther && (
+          <div>
+            <label className="label" htmlFor="customLabel">
+              Qual evento? (descreva) <span className="text-cherry-600">*</span>
+            </label>
+            <input
+              id="customLabel"
+              className="input"
+              maxLength={120}
+              placeholder="Ex.: Aniversário de 15 anos da Ana, Bazar beneficente"
+              value={customLabel}
+              onChange={(e) => setCustomLabel(e.target.value)}
+              required
+            />
+            <p className="mt-1 text-xs text-slate-500">Esse nome aparece na agenda e na sua reserva.</p>
+          </div>
+        )}
 
         <div>
           <label className="label">Público estimado</label>

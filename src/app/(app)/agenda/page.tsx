@@ -15,6 +15,7 @@ import { MonthCalendar } from "@/components/MonthCalendar";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SPACES } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import type { CalendarEntry } from "@/lib/types";
 import {
   cn,
@@ -30,7 +31,8 @@ function isParticular(entry: CalendarEntry): boolean {
 }
 
 function bookingTitle(entry: CalendarEntry): string {
-  if (entry.is_mine) return entry.event_type || entry.label;
+  if (entry.is_mine) return entry.custom_label || entry.event_type || entry.label;
+  if (entry.custom_label) return entry.custom_label;
   if (entry.requester_name && entry.department_name) return entry.department_name;
   return entry.label;
 }
@@ -67,6 +69,8 @@ export default function AgendaPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useLiveRefresh(load, ['bookings', 'manual_blocks', 'blocked_rules', 'departments']);
 
   const filtered = useMemo(() => {
     if (filter === "todos") return entries;
