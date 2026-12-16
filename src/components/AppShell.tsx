@@ -21,6 +21,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { supportLink } from "@/lib/support";
+import { AdminPendingAlert } from "./AdminPendingAlert";
 import { AppBanner } from "./AppBanner";
 import type { Profile } from "@/lib/types";
 import { ProfileProvider } from "./profile-context";
@@ -211,6 +212,8 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
         <AppBanner />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5">{children}</main>
+
+        {isAdmin && <AdminPendingAlert />}
 
         <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
           <div className="mx-auto grid max-w-md grid-cols-4">

@@ -175,10 +175,13 @@ export default function SettingsPage() {
 
   async function addRule(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formEl = event.currentTarget;
+    const form = new FormData(formEl);
     const spaces = form.getAll("spaces") as string[];
-    if (spaces.length === 0) return;
-
+    if (spaces.length === 0) {
+      window.alert("Marque pelo menos uma área onde o bloqueio vale.");
+      return;
+    }
     const start = String(form.get("start_time"));
     const end = String(form.get("end_time"));
     if (start === end) {
@@ -194,15 +197,19 @@ export default function SettingsPage() {
     const mm = String(minutes % 60).padStart(2, "0");
 
     const supabase = createClient();
-    await supabase.from("blocked_rules").insert({
+    const { error } = await supabase.from("blocked_rules").insert({
       label: String(form.get("label")),
       weekday: Number(form.get("weekday")),
       start_time: start.length === 5 ? `${start}:00` : start,
       duration: `${hh}:${mm}:00`,
       spaces,
     });
-    event.currentTarget.reset();
-    load();
+    if (error) {
+      window.alert("Não foi possível criar o bloqueio. Tente novamente.");
+      return;
+    }
+    formEl.reset();
+    await load();
   }
 
   async function removeRule(rule: BlockedRule) {

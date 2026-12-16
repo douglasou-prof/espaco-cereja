@@ -89,6 +89,10 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.7.0
+- **Aviso de pendências para administradores:** ao entrar no sistema, o administrador vê um aviso com o que precisa de análise: reservas aguardando aprovação, novos cadastros, pedidos de empréstimo e devoluções a avaliar. Dá para aprovar ou recusar ali mesmo (com motivo opcional), mandar WhatsApp para o membro e aceitar a devolução. Se fechar ("Ver depois"), fica um botão flutuante com o número de pendências, e o aviso volta a abrir no próximo login.
+- **Correção:** novo bloqueio recorrente agora aparece na lista na hora (antes era salvo, mas a lista não atualizava por um erro no formulário).
+
 ## Versão 1.6.2
 - Ajustes > Bloqueios recorrentes: o novo bloqueio agora pede **horário inicial e horário final** (antes era só início + quantidade de horas). Se o fim for antes do início (ex.: 20:00 às 02:00), o bloqueio termina no dia seguinte. Bloqueios antigos continuam funcionando.
 
