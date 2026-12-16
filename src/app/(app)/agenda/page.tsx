@@ -25,6 +25,16 @@ import {
   timeLabel,
 } from "@/lib/utils";
 
+function isParticular(entry: CalendarEntry): boolean {
+  return Boolean(entry.department_name && entry.department_name.startsWith("Evento Particular"));
+}
+
+function bookingTitle(entry: CalendarEntry): string {
+  if (entry.is_mine) return entry.event_type || entry.label;
+  if (entry.requester_name && entry.department_name) return entry.department_name;
+  return entry.label;
+}
+
 export default function AgendaPage() {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => dateToISO(new Date()));
@@ -186,21 +196,32 @@ export default function AgendaPage() {
               key={`${entry.id ?? "block"}-${index}`}
               className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5"
             >
-              <div className="flex w-20 shrink-0 items-center gap-1 text-xs font-semibold text-slate-700">
+              <div className="flex w-[4.75rem] shrink-0 items-center gap-1 pt-0.5 text-xs font-semibold text-slate-700">
                 <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                {format(new Date(entry.starts_at), "HH:mm")}
-                <span className="font-normal text-slate-400">–{format(new Date(entry.ends_at), "HH:mm")}</span>
+                <span className="leading-tight">
+                  {format(new Date(entry.starts_at), "HH:mm")}
+                  <span className="block font-normal text-slate-400">
+                    até {format(new Date(entry.ends_at), "HH:mm")}
+                  </span>
+                </span>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-800">
-                  {entry.kind === "block" ? entry.label : entry.is_mine ? entry.event_type || entry.label : entry.label}
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="break-words text-sm font-medium leading-snug text-slate-800">
+                  {entry.kind === "block"
+                    ? entry.label
+                    : bookingTitle(entry)}
                 </p>
-                <p className="truncate text-xs text-slate-500">
+                {entry.kind === "booking" && entry.requester_name && !entry.is_mine && (
+                  <p className="break-words text-sm font-semibold leading-snug text-brand-900">
+                    {entry.requester_name}
+                  </p>
+                )}
+                <p className="break-words text-xs leading-snug text-slate-500">
                   {entry.kind === "block"
                     ? `${formatTimeRange(entry.starts_at, entry.ends_at)} · `
                     : ""}
                   {entry.spaces.map(spaceShort).join(" + ")}
-                  {entry.department_name ? ` · ${entry.department_name}` : ""}
+                  {entry.department_name && !isParticular(entry) ? ` · ${entry.department_name}` : ""}
                   {entry.is_mine ? " · sua reserva" : ""}
                 </p>
               </div>

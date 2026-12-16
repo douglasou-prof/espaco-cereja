@@ -89,6 +89,10 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.8.0
+- Agenda: lista do dia no celular reorganizada (horário "até HH:mm", textos quebrando linha em vez de cortar).
+- Agenda: reservas aprovadas de "Evento Particular" (membro ou pessoa da comunidade) mostram o nome de quem solicitou. Requer a migração 0015.
+
 ## Versão 1.7.5
 - Tela de entrada: logo da igreja maior no painel azul.
 
