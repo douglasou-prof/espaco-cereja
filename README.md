@@ -89,6 +89,9 @@ O projeto é publicado na Vercel com implantação automática a cada push na br
 - Fotos de vistoria em bucket privado, com acesso restrito ao autor e aos administradores.
 - Chaves de serviço apenas no servidor.
 
+## Versão 1.7.2
+- Tela de entrada: título em duas linhas ("Gestão de Espaços" / "— Espaço CEREJA").
+
 ## Versão 1.7.1
 - Tela de entrada: novo texto no painel azul ("Gestão de Espaços — Espaço CEREJA" + subtítulo) com título em branco, para melhor contraste e leitura.
 

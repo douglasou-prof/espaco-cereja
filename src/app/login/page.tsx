@@ -49,7 +49,8 @@ export default function LoginPage() {
         <div>
           <div className="mb-4 h-1 w-16 rounded-full bg-white/70" />
           <h1 className="text-3xl font-semibold leading-tight text-white">
-            Gestão de Espaços — Espaço CEREJA
+            Gestão de Espaços
+            <span className="mt-1 block text-xl font-medium text-brand-100">— Espaço CEREJA</span>
           </h1>
           <p className="mt-4 max-w-sm text-sm text-brand-100">
             Organização, transparência e agilidade no agendamento de atividades, eventos e
